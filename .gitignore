@@ -1,0 +1,25 @@
+# SwiftPM / Xcode
+.build/
+.swiftpm/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+Package.resolved
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Local artifacts & logs
+*.log
+*.tmp
+*.zip
+outputs/
+*.app/
+.alma/
+
+# Secrets / local overrides (never commit)
+.env
+.env.*
+pricing.json
