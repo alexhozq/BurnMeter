@@ -18,6 +18,13 @@ struct QuotaSnapshot: Sendable {
     var plan: String?
     var balance: String?
     let updated: Date
+
+    func hasExpiredWindow(at now: Date) -> Bool {
+        windows.values.contains { window in
+            guard let reset = window.reset else { return false }
+            return reset <= now
+        }
+    }
 }
 
 enum QuotaParser {
@@ -70,5 +77,40 @@ enum QuotaParser {
                                                       reset: number(w["resets_at"], in: 0...Double.greatestFiniteMagnitude).map(Date.init(timeIntervalSince1970:)))
         }
         return result.windows.isEmpty ? nil : result
+    }
+
+    static func codexAppServer(_ data: Data, at now: Date = Date()) -> (snapshot: QuotaSnapshot, accountId: String?)? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? Object else { return nil }
+        let resultObject = (root["result"] as? Object) ?? root
+        let byId = resultObject["rateLimitsByLimitId"] as? Object
+        guard let limits = (byId?["codex"] as? Object) ?? (resultObject["rateLimits"] as? Object) else { return nil }
+        if let limitId = limits["limitId"] as? String, limitId != "codex" { return nil }
+        let credits = limits["credits"] as? Object
+        let balance: String? = {
+            if credits?["unlimited"] as? Bool == true { return "不限" }
+            if let text = credits?["balance"] as? String { return text }
+            if let num = number(credits?["balance"], in: 0...Double.greatestFiniteMagnitude) {
+                return num == num.rounded() ? String(Int(num)) : String(num)
+            }
+            return nil
+        }()
+        var snapshot = QuotaSnapshot(
+            plan: (limits["planType"] as? String)?.capitalized,
+            balance: balance,
+            updated: now
+        )
+        for key in ["primary", "secondary"] {
+            guard let w = limits[key] as? Object,
+                  let minsNum = number(w["windowDurationMins"], in: 0...Double.greatestFiniteMagnitude),
+                  minsNum == 300 || minsNum == 10080 else { continue }
+            let mins = Int(minsNum)
+            snapshot.windows[String(mins)] = QuotaWindow(
+                remaining: number(w["usedPercent"], in: 0...100).map { 100 - $0 },
+                reset: number(w["resetsAt"], in: 0...Double.greatestFiniteMagnitude).map(Date.init(timeIntervalSince1970:))
+            )
+        }
+        guard !snapshot.windows.isEmpty else { return nil }
+        let accountId = resultObject["accountId"] as? String
+        return (snapshot, accountId)
     }
 }

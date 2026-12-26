@@ -149,7 +149,7 @@ struct SubscriptionQuotaView: View {
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button("重试") {
-                            isAG ? store.refresh(force: true) : store.refreshCodex()
+                            isAG ? store.refresh(force: true) : store.refreshCodex(force: true)
                         }
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(Color.accentColor)
