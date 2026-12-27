@@ -23,3 +23,11 @@ outputs/
 .env
 .env.*
 pricing.json
+
+# Windows builds, local settings and test artifacts
+windows/source/dist/
+windows/source/checks/
+windows/**/settings.json
+windows/**/bin/
+windows/**/obj/
+!windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip

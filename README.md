@@ -1,159 +1,66 @@
 # BurnMeter
 
-一款原生 macOS 菜单栏工具（SwiftUI + `MenuBarExtra`），用于在一处克制、安静地查看 **Antigravity**、**Codex** 订阅限额、**DeepSeek** 账户余额、**自定义余额接口**，以及本地实时 Token 消耗速率与预估账单。
+在 **macOS 菜单栏**或 **Windows 系统托盘**查看 Antigravity 和 Codex 的订阅余量、DeepSeek 和自定义接口的账户余额，以及 Antigravity 的本地 Token 消耗。
 
-设计语言对标 macOS 控制中心 / 系统设置（Inset Grouped）：中性毛玻璃层级、`SF Pro` 等宽数字排版、无花哨装饰；日常以黑白灰呈现，仅在低余量或高负荷时使用克制的系统语义色提醒。
+| 系统 | 下载 | 安装与使用 |
+| --- | --- | --- |
+| Windows 10 / 11 · x64 | [Windows v1.1.1 便携包](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip) | [安装与升级](docs/INSTALL.md#windows) · [使用与配置](docs/USAGE.md#windows) · [源码](windows/) |
+| macOS 14+ · Apple Silicon | [macOS v1.1.0 发布页](https://github.com/alexhozq/BurnMeter/releases/tag/v1.1.0) | [安装与升级](docs/INSTALL.md#macos) · [使用与配置](docs/USAGE.md#macos) · [源码](Sources/BurnMeter/) |
 
----
+两个平台单独发布，版本号可能不同。Windows 选 `BurnMeter-Windows-x64-v1.1.1.zip`，Mac 选 `BurnMeter-v1.1.0-macOS-arm64.zip`。Intel Mac 可按安装指南从源码编译。
 
-## 1. 软件介绍与核心特性
+## 第一次打开
 
-- **多源剩余额度（默认首页）**：同屏查看 Antigravity（Gemini / Claude and GPT 两组四窗口）、Codex（5h / 每周双窗口 + 额外额度）、DeepSeek（官方货币余额与分币种/峰谷折算参考）以及任意兼容 `GET` JSON 的自定义余额接口。
-- **Codex 实时刷新（v1.1.0）**：除增量读取本地 `~/.codex/sessions` 日志外，支持按需通过官方 `codex app-server` 短连接拉取最新限额快照，读完即回收子进程，无后台常驻。
-- **统一接口设置（v1.1.0）**：设置页内采用 macOS 原生二级列表管理所有额度/余额源，支持自定义 CLI 路径、日志目录、自定义余额 API 地址与 **测试连接** 实时预览。
-- **实时消耗统计**：菜单栏四档火焰微动画实时反映当前燃速；弹窗内提供近 60 分钟趋势图、5 小时滚动预算与模型分布。
-- **原生轻量体验**：仅占菜单栏右上角一个小图标（`LSUIElement = true`，无 Dock 图标），遵循系统深浅色与减弱动态效果（Reduce Motion）。
-- **安全与隐私克制**：不采集遥测、无后台静默轮询；API Key 按渠道与目标地址隔离保存在 macOS 钥匙串中，禁止 URL 携带密钥参数，禁止 HTTP 3xx 自动重定向。
+**Windows**　退出旧版，完整解压到固定文件夹，保留同目录的 `libzstd.dll`，双击 `BurnMeter.exe`。在任务栏时钟旁或隐藏图标区找到火焰。便携包未做代码签名，[安装指南](docs/INSTALL.md#windows)提供 SHA-256 校验值。
 
-### 截图预览（Light / Dark）
+**macOS**　解压后把 `BurnMeter.app` 拖入「应用程序」并打开，点击屏幕右上角的火焰。应用使用本地临时签名，未经 Apple 公证。
 
-| 页面 | 浅色模式 | 深色模式 |
-| :--- | :---: | :---: |
-| 剩余额度 | ![Quota Light](docs/images/quota-light.png) | ![Quota Dark](docs/images/quota-dark.png) |
-| 消耗统计 | ![Stats Light](docs/images/stats-light.png) | ![Stats Dark](docs/images/stats-dark.png) |
-| 额度与余额接口 | ![Providers Light](docs/images/settings-providers-light.png) | ![Providers Dark](docs/images/settings-providers-dark.png) |
-| DeepSeek 接口详情 | ![DeepSeek Detail Light](docs/images/provider-detail-deepseek-light.png) | ![DeepSeek Detail Dark](docs/images/provider-detail-deepseek-dark.png) |
-| 自定义接口详情 | ![Custom Detail Light](docs/images/provider-detail-custom-light.png) | ![Custom Detail Dark](docs/images/provider-detail-custom-dark.png) |
+点击齿轮，进入「额度与余额接口」，启用需要的渠道，分别点击「测试读取」或「测试连接」。Windows 版可自动识别下载目录里的 Google CLI 1.6.4，无需改名或填写路径，详见 [Antigravity 配置](docs/USAGE.md#windows)。发布包不含第三方 CLI、账号或密钥。
 
----
+## 主要功能
 
-## 2. 安装指南
+- **剩余额度**显示服务端返回的模型组、剩余比例和重置倒计时。Antigravity 支持 Gemini 和 Claude/GPT 两组额度，Codex 支持 5 小时、每周及额外额度。Windows 还可识别 30 天窗口。
+- **账户余额**按币种显示。DeepSeek 可根据模型和峰谷时段折算参考 Token 数。自定义渠道可从 GET JSON 响应中读取单个余额字段并换算单位。
+- **消耗统计**汇总本地 Antigravity App 和 CLI 用量。可切换净新增与总吞吐，查看近 60 分钟曲线、5 小时滚动预算、缓存命中率和今日模型分布。点击模型行可筛选曲线。
+- **火焰**有 Idle、Cruise、Boost、Overdrive 四档。通过「试烧」预览动画，结束时选「关」恢复真实数据。支持预算提醒、开机启动和自定义模型定价。
 
-**环境要求**：macOS 14.0（Sonoma）或更高版本。
+5 小时预算由用户设定，费用按参考 API 单价计算。两者都不能用来判断订阅剩余百分比或实际扣费。
 
-### 方式一：下载预编译版本（Apple Silicon 推荐）
+## 界面预览
 
-1. 前往本仓库 [Releases](https://github.com/alexhozq/BurnMeter/releases) 下载最新安装包 `BurnMeter-v1.1.0-macOS-arm64.zip` 并解压。
-2. 将 `BurnMeter.app` 拖入 `/Applications`（应用程序）目录。
-3. 启动 **BurnMeter.app**，菜单栏右上角会出现火焰图标（无 Dock 图标）。
+以下截图使用演示数据。
 
-> **首次打开说明（Gatekeeper）**
-> 本应用目前使用 ad-hoc 签名，未经 Apple 公证。若首次打开提示“无法验证开发者”或“已损坏”：
-> 1. 打开 **系统设置 → 隐私与安全性**，在底部点击 **仍要打开**；
-> 2. 或在终端执行以下命令清除隔离属性后启动：
->    ```bash
->    xattr -cr /Applications/BurnMeter.app
->    open /Applications/BurnMeter.app
->    ```
+| 平台 | 剩余额度 · 浅色 | 消耗统计 · 深色 |
+| --- | --- | --- |
+| Windows | <img src="docs/images/windows-quota.png" alt="Windows 剩余额度" width="290"> | <img src="docs/images/windows-stats.png" alt="Windows 消耗统计" width="290"> |
+| macOS | <img src="docs/images/quota-light.png" alt="macOS 剩余额度" width="290"> | <img src="docs/images/stats-dark.png" alt="macOS 消耗统计" width="290"> |
 
-### 方式二：从源码编译打包（支持 Apple Silicon / Intel）
+<details>
+<summary>更多 macOS 截图</summary>
 
-仅需 **Xcode Command Line Tools**（Swift 6，无需安装完整 Xcode.app）：
+| 页面 | 浅色 | 深色 |
+| --- | --- | --- |
+| 主面板 | [消耗统计](docs/images/stats-light.png) | [剩余额度](docs/images/quota-dark.png) |
+| 额度与余额接口 | [浅色](docs/images/settings-providers-light.png) | [深色](docs/images/settings-providers-dark.png) |
+| DeepSeek | [浅色](docs/images/provider-detail-deepseek-light.png) | [深色](docs/images/provider-detail-deepseek-dark.png) |
+| 自定义接口 | [浅色](docs/images/provider-detail-custom-light.png) | [深色](docs/images/provider-detail-custom-dark.png) |
 
-```bash
-git clone https://github.com/alexhozq/BurnMeter.git
-cd BurnMeter
-./scripts/test.sh
-./scripts/package-app.sh ./build/BurnMeter.app
-cp -R ./build/BurnMeter.app /Applications/BurnMeter.app
-open /Applications/BurnMeter.app
-```
+</details>
 
-> 若未传入输出路径，默认会打包到 `../../outputs/BurnMeter.app`。更详细的环境检查、升级、卸载与故障排查步骤见 [docs/INSTALL.md](docs/INSTALL.md)。
+## 操作差异
 
----
+| 操作 | Windows | macOS |
+| --- | --- | --- |
+| 打开面板 | 点击系统托盘火焰，悬停查看数值 | 点击菜单栏火焰，可在菜单栏显示数值 |
+| 刷新当前页 | `Ctrl+R` | `⌘R` |
+| 设置 / 返回 | `Ctrl+,` | `⌘,` |
+| 退出 | `Ctrl+Q` 或右键火焰 → 退出 | `⌘Q` 或面板底部电源按钮 |
+| 定价文件 | `%LOCALAPPDATA%\BurnMeter\pricing.json` | `~/Library/Application Support/BurnMeter/pricing.json` |
+| 保存密钥 | 当前 Windows 用户的 DPAPI 加密 | macOS 钥匙串 |
+| 源码构建 | C# / WPF，运行 `windows\build.cmd` | SwiftUI / Swift 6，运行 `./scripts/package-app.sh` |
 
-## 3. 快速配置指南
+## 数据与隐私
 
-点击菜单栏火焰图标 → 点击顶栏齿轮图标（或按 `⌘,`）进入设置页 → 打开 **额度与余额接口** 分组，即可统一管理以下四个类别的渠道。
+收起面板后，BurnMeter 停止定时查询远程额度，已启用的本地用量监听仍可更新火焰。余额请求限制为 HTTPS 或本机回环 HTTP，禁止 URL 查询参数、内嵌账号密码和自动重定向。变更目标地址时请重新确认密钥用途。只配置你信任的 CLI 和接口。
 
-### 3.1 Antigravity（本地 CLI）
-
-1. 保持 **启用** 开启。
-2. **`agy` 路径** 留空时默认自动探测（如 `/Applications/Gemini.app/Contents/Helpers/agy` 或 `PATH`）；若安装位置不同，可手动填写可执行文件路径覆盖。
-3. 点击 **测试读取**，验证能否成功解析 `Gemini Models` 与 `Claude and GPT models` 的剩余窗口。
-
-### 3.2 Codex（本地日志 + `app-server` 实时刷新）
-
-1. 保持 **启用** 开启。
-2. **`codex` 路径** 留空时自动探测 `PATH` 或 `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`，也可手动覆盖。
-3. **会话日志目录** 默认为 `~/.codex/sessions`，如自定义过日志路径可在此修改。
-4. 点击 **测试读取** 检查连接状态。
-5. 日常使用时，除了增量读取本地日志，打开弹窗（距上次更新 `≥ 60s`）、窗口重置时间到期或按 `⌘R` 手动刷新时，会自动通过 `codex app-server` 短连接拉取最新快照，读完立即关闭子进程。
-
-### 3.3 DeepSeek（官方余额 API）
-
-1. 进入 **额度与余额接口 → DeepSeek**，确认 **启用** 已开启。
-2. **接口地址** 默认为 `https://api.deepseek.com/user/balance`；如需经由自建中转或本地代理访问，可修改为自定义 `https://` 地址（或 `http://127.0.0.1` / `http://localhost`）。
-3. 在 **API Key** 输入框粘贴 `sk-...`，点击 **保存**（仅写入 macOS 钥匙串）。仅使用官方地址且钥匙串中未保存密钥时，才会读取环境变量 `DEEPSEEK_API_KEY`。
-4. 按需选择 **参考折算模型**（`deepseek-flash` / `deepseek-v4-pro`）与 **折算时段**（自动峰谷 / 空闲 / 高峰）。
-5. 点击 **测试连接** 确认返回正常余额后再返回主面板。
-
-> **更换接口地址时的安全保护**：当你修改了 DeepSeek 或自定义接口的域名/端口时，系统会清空草稿密钥并要求勾选 **确认使用目标地址** 后重新输入密钥，避免旧密钥意外发送到新域名。
-
-### 3.4 添加自定义余额接口（通用 `GET` JSON）
-
-点击 **额度与余额接口 → + 添加自定义接口…**，按以下字段填写：
-
-| 字段 | 说明 |
-| :--- | :--- |
-| **名称** | 在主面板展示的渠道名（如 `Moonshot`、`OpenRouter`、`SiliconFlow`） |
-| **接口地址** | `GET` 请求 URL，仅允许 `https://`（本地代理允许 `http://127.0.0.1` / `http://localhost`），**禁止**在 URL 中包含账号、密码、查询参数或片段 |
-| **API Key** | 通过 `Authorization: Bearer <Key>` 发送，按条目与目标地址隔离保存在 macOS 钥匙串 |
-| **JSON 路径** | 点分路径提取数值字段（如 `data.available_balance`），不支持写死或含敏感信息的路径 |
-| **单位** | `CNY`、`USD`、`Credits` 或 `Tokens` |
-| **除以系数** | 默认 `1`；若接口返回微单位/分（如 `100` 或 `1000000`），填写对应除数进行换算 |
-
-常用开放余额接口配置参考（具体字段以各厂商最新文档为准，填写后请先点 **测试连接** 核对预览值）：
-
-| 渠道 | 参考 `GET` URL | 常见 JSON 路径 | 单位 / 除以系数 |
-| :--- | :--- | :--- | :--- |
-| Moonshot / Kimi | `https://api.moonshot.cn/v1/users/me/balance` | `data.available_balance` | `CNY` / `1` |
-| OpenRouter | 需提供剩余额度字段 | [OpenRouter 官方接口](https://openrouter.ai/docs/api/api-reference/credits/get-remaining-credits)分别返回累计购买额和用量。请勿把 `data.total_credits` 当作余额。BurnMeter 只读取单个数值字段，需使用直接提供剩余额度的接口。 | 视接口而定 |
-| SiliconFlow | `https://api.siliconflow.cn/v1/user/info` | `data.totalBalance` | `CNY` / `1` |
-| OneAPI / NewAPI | `https://<your-domain>/api/user/self` | `data.quota` | `USD` / `500000`（视站点倍率） |
-
-配置好后先点击 **测试连接** 查看解析结果，确认无误再点击 **保存**。
-
----
-
-## 4. 使用与快捷键
-
-### 4.1 菜单栏四档火焰
-
-| 档位 | 状态含义 | 动画帧率 |
-| :--- | :--- | :--- |
-| **Idle** | 空闲待机（若 5h 预算 `≥ 85%` 切换为静态红点提示） | 0 fps |
-| **Cruise** | 常规消耗 | 2 fps |
-| **Boost** | 加速燃烧 | 6 fps |
-| **Overdrive** | 高负荷冲刺 | 10 fps |
-
-- 系统休眠或开启「减弱动态效果（Reduce Motion）」时自动降为 **0 fps** 省电。
-- 支持从底栏 **试烧** 菜单预览各档位动画，退出试烧后立即恢复真实数据。
-
-### 4.2 快捷键
-
-| 快捷键 | 功能 |
-| :--- | :--- |
-| `⌘R` | 刷新当前页面数据（额度页强制刷新 / 统计页重扫日志） |
-| `⌘,` | 打开设置 / 返回主面板 |
-| `⌘Q` | 退出 BurnMeter |
-
-更详细的消耗统计、自定义 `pricing.json`、开机自启与错误状态说明见 [docs/USAGE.md](docs/USAGE.md)。
-
----
-
-## 5. 隐私与安全说明
-
-- **零后台轮询**：弹窗关闭或系统休眠时，不调用 `agy` / `codex app-server`，不请求远程余额 API，不执行高频扫盘。
-- **钥匙串隔离存储**：所有 API Key 均以 `WhenUnlockedThisDeviceOnly` 存入 macOS 钥匙串，并按 `providerID` 与目标地址（scheme/host/port）隔离，不落明文配置、不打印日志。
-- **严格 URL 与跳转校验**：拒绝 `http://`（本机回环除外）、拒绝 URL 查询参数 / 内嵌账密 / fragment；所有余额请求禁止自动跟随 HTTP `3xx` 重定向，防止密钥被转发至第三方域名。
-- **失败保护与退避**：钥匙串保存/删除失败时保留原状态并明确报错；HTTP `401` 自动清除缓存并停止重试；HTTP `429` 遵循 `Retry-After`（默认 120s）冷却退避。
-
----
-
-## 文档与许可
-
-- [安装指南（docs/INSTALL.md）](docs/INSTALL.md)
-- [使用与配置指南（docs/USAGE.md）](docs/USAGE.md)
-- [许可证（MIT License）](LICENSE)
+[安装、升级与卸载](docs/INSTALL.md) · [使用与配置](docs/USAGE.md) · [Windows 构建和测试](windows/README.md) · [MIT 许可证](LICENSE) · [Zstandard 许可](windows/LICENSE-zstd.txt)

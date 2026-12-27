@@ -1,10 +1,55 @@
-# BurnMeter 安装指南
+# BurnMeter 安装、升级与卸载
+
+[Windows 10 / 11 x64](#windows) · [macOS 14 及以上](#macos) · [使用指南](USAGE.md) · [返回首页](../README.md)
+
+## Windows
+
+### 下载并启动
+
+1. 下载 [BurnMeter-Windows-x64-v1.1.1.zip](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip)。这是 Windows x64 便携版，需要 .NET Framework 4.8。GitHub 自动生成的 Source code 压缩包供开发使用。
+2. 若旧版仍在运行，右键任务栏火焰，选择「退出」。在资源管理器中右键 ZIP，选择「全部解压」，放到固定、可写的目录，例如「文档」下的 `BurnMeter`。
+3. 双击解压目录里的 `BurnMeter.exe`。保留同目录下的 `libzstd.dll`，读取压缩的 Codex 日志需要它。首次使用无需管理员权限或开发工具。
+4. 在任务栏时钟旁找到火焰。看不到图标时，展开隐藏图标区。点击火焰打开面板，右键可刷新、打开设置或退出。
+5. 前往[Windows 使用指南](USAGE.md#windows)配置需要的渠道。未安装 CLI 时仍可以使用本地日志统计和已配置的余额接口。
+
+### 核对下载文件
+
+Windows 版本尚未做代码签名。请从本仓库下载。可以在 ZIP 所在目录打开 PowerShell 并运行以下命令。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\BurnMeter-Windows-x64-v1.1.1.zip
+```
+
+v1.1.1 的 [SHA-256](../windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip.sha256) 如下，字母大小写不影响比较。
+
+```text
+958829ecf2d747a17cde7a25206de115631891c9d67ef55fec778fdee3994e5e
+```
+
+校验值不一致时请停止运行，重新下载或[从源码构建](../windows/README.md)。不要为运行应用关闭系统安全防护。
+
+### 升级、开机启动与卸载
+
+- **升级**　若开启了开机启动且准备更换目录，先在旧版设置中关闭开机启动。退出旧版，将新版完整解压到新目录，启动后确认设置和渠道正常，再按需开启自启动。设置和定价保存在 `%LOCALAPPDATA%\BurnMeter`。
+- **开机启动**　默认关闭。启用后，应用向当前用户的 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 写入程序路径，下次登录后在托盘静默启动。
+- **卸载**　先关闭开机启动，退出应用，再删除解压文件夹。需要彻底移除本机设置、已加密的密钥和自定义定价时，再删除 `%LOCALAPPDATA%\BurnMeter`。这一步不注销第三方 CLI 账号。
+
+### Windows 常见问题
+
+| 现象 | 处理方法 |
+| --- | --- |
+| 双击后没看到面板 | 检查托盘隐藏图标和旧版进程。已运行的旧版需先退出。 |
+| 提示找不到组件或无法读取压缩日志 | 确认系统是 x64、已具备 .NET Framework 4.8，并完整解压了 ZIP。不要从第三方网站单独下载 DLL。 |
+| 只有某个渠道没有数据 | 打开「设置 → 额度与余额接口」，单独测试该渠道。详见[使用指南](USAGE.md#windows)。 |
+| 需要从源码编译 | 在仓库根目录运行 `.\windows\build.cmd test`。从便携包编译时运行包内 `source\test.cmd`。 |
+
+## macOS
 
 本文介绍如何在 macOS 上通过预编译包或从源码构建、测试、打包、安装、升级与卸载 **BurnMeter**。
 
 ---
 
-## 1. 系统要求
+### 1. 系统要求
 
 - **操作系统**：macOS 14.0（Sonoma）或更高版本
 - **架构**：
@@ -19,13 +64,13 @@
 
 ---
 
-## 2. 方式一：下载预编译包安装（推荐）
+### 2. 方式一：下载预编译包安装（推荐）
 
-1. 打开 [GitHub Releases](https://github.com/alexhozq/BurnMeter/releases)，下载 `BurnMeter-v1.1.0-macOS-arm64.zip`。
+1. 打开 [GitHub Releases](https://github.com/alexhozq/BurnMeter/releases/tag/v1.1.0)，下载 `BurnMeter-v1.1.0-macOS-arm64.zip`。
 2. 双击解压得到 `BurnMeter.app`，将其拖入 `/Applications`（应用程序）目录。
 3. 启动 **BurnMeter.app**，菜单栏右上角会出现火焰图标（本应用启用 `LSUIElement = true`，不占用 Dock 图标）。
 
-### 首次打开被系统拦截（Gatekeeper）
+#### 首次打开被系统拦截（Gatekeeper）
 
 由于当前使用 ad-hoc 本地签名（未经 Apple 公证），首次从下载目录打开时 macOS 可能提示“无法验证开发者”或“无法打开”。可任选以下方式放行：
 
@@ -38,9 +83,9 @@
 
 ---
 
-## 3. 方式二：从源码编译打包
+### 3. 方式二：从源码编译打包
 
-### 3.1 检查构建工具
+#### 3.1 检查构建工具
 
 ```bash
 swift --version
@@ -53,14 +98,14 @@ xcode-select -p
 xcode-select --install
 ```
 
-### 3.2 克隆仓库
+#### 3.2 克隆仓库
 
 ```bash
 git clone https://github.com/alexhozq/BurnMeter.git
 cd BurnMeter
 ```
 
-### 3.3 运行单元测试
+#### 3.3 运行单元测试
 
 仅安装 Command Line Tools 时，SwiftPM 默认不会自动向测试 runner 传递框架搜索路径。请使用仓库自带脚本运行全量测试：
 
@@ -70,7 +115,7 @@ cd BurnMeter
 
 当前版本包含 **10 个测试套件 / 56 项测试用例**（覆盖 Antigravity 解析、燃速聚合与火焰引擎、定价目录、M3 服务校准、订阅限额、DeepSeek 余额与错误矩阵、自定义接口配置校验、重定向拦截、凭证隔离与回归测试）。
 
-### 3.4 构建并打包 `.app`
+#### 3.4 构建并打包 `.app`
 
 ```bash
 ./scripts/package-app.sh ./build/BurnMeter.app
@@ -90,7 +135,7 @@ cd BurnMeter
 codesign --verify --deep --strict ./build/BurnMeter.app
 ```
 
-### 3.5 安装到「应用程序」并启动
+#### 3.5 安装到「应用程序」并启动
 
 ```bash
 rm -rf /Applications/BurnMeter.app
@@ -100,7 +145,7 @@ open /Applications/BurnMeter.app
 
 ---
 
-## 4. 升级与重启
+### 4. 升级与重启
 
 - **预编译包升级**：先退出旧版 BurnMeter（菜单栏图标 → 电源按钮或 `⌘Q`），下载新版 zip 解压覆盖 `/Applications/BurnMeter.app`，再重新打开（如遇隔离提示同样执行 `xattr -cr`）。
 - **源码升级**：
@@ -117,7 +162,7 @@ open /Applications/BurnMeter.app
 
 ---
 
-## 5. 卸载与清理
+### 5. 卸载与清理
 
 1. 点击菜单栏火焰图标 → 底部电源按钮（或 `⌘Q`）退出 BurnMeter。
 2. 删除应用：
@@ -133,7 +178,7 @@ open /Applications/BurnMeter.app
 
 ---
 
-## 6. 常见安装问题排查
+### 6. 常见安装问题排查
 
 - **启动后没看到窗口**：BurnMeter 是纯菜单栏应用（无 Dock 图标、无主窗口），请查看屏幕右上角菜单栏的火焰图标。若屏幕刘海遮挡菜单栏图标，可先临时隐藏部分图标或使用菜单栏管理工具。
 - **`agy` 或 `codex` 未自动检测到**：进入 **设置 → 额度与余额接口**，在对应渠道详情页手动填入可执行文件完整路径（可在终端用 `which agy` / `which codex` 获取），然后点击 **测试读取**。
