@@ -105,6 +105,13 @@ namespace BM
             string file = Path.Combine(J.Dir, "test.txt");
             try
             {
+                bool legacyTls, weakCrypto;
+                Assert(AppContext.TryGetSwitch("Switch.System.Net.DontEnableSystemDefaultTlsVersions", out legacyTls) && !legacyTls,
+                    "system default TLS enabled");
+                Assert(AppContext.TryGetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto", out weakCrypto) && !weakCrypto,
+                    "strong TLS enabled");
+                Assert(ServicePointManager.SecurityProtocol == SecurityProtocolType.SystemDefault,
+                    "TLS follows OS policy");
                 var c = new Config();
                 c.Save();
                 c = Config.Load();

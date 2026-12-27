@@ -4,10 +4,10 @@
 
 | 系统 | 下载 | 安装与使用 |
 | --- | --- | --- |
-| Windows 10 / 11 · x64 | [Windows v1.1.1 便携包](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip) | [安装与升级](docs/INSTALL.md#windows) · [使用与配置](docs/USAGE.md#windows) · [源码](windows/) |
+| Windows 10 / 11 · x64 | [Windows v1.1.2 便携包](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.2.zip) | [安装与升级](docs/INSTALL.md#windows) · [使用与配置](docs/USAGE.md#windows) · [源码](windows/) |
 | macOS 14+ · Apple Silicon | [macOS v1.1.0 发布页](https://github.com/alexhozq/BurnMeter/releases/tag/v1.1.0) | [安装与升级](docs/INSTALL.md#macos) · [使用与配置](docs/USAGE.md#macos) · [源码](Sources/BurnMeter/) |
 
-两个平台单独发布，版本号可能不同。Windows 选 `BurnMeter-Windows-x64-v1.1.1.zip`，Mac 选 `BurnMeter-v1.1.0-macOS-arm64.zip`。Intel Mac 可按安装指南从源码编译。
+两个平台单独发布，版本号可能不同。Windows 选 `BurnMeter-Windows-x64-v1.1.2.zip`，Mac 选 `BurnMeter-v1.1.0-macOS-arm64.zip`。Intel Mac 可按安装指南从源码编译。
 
 ## 第一次打开
 

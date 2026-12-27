@@ -24,7 +24,7 @@ using Color = System.Windows.Media.Color;
 using System.Globalization;
 
 [assembly: System.Reflection.AssemblyTitle("BurnMeter for Windows")]
-[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.2.0")]
 namespace BM
 {
     static class Program
@@ -36,6 +36,10 @@ namespace BM
         {
             SetDefaultDllDirectories(0xA00);
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            // csc.exe without a target-framework attribute inherits legacy .NET
+            // networking defaults. Configure TLS before any network initialization.
+            AppContext.SetSwitch("Switch.System.Net.DontEnableSystemDefaultTlsVersions", false);
+            AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto", false);
             System.Net.ServicePointManager.SecurityProtocol = System.Net.SecurityProtocolType.SystemDefault;
             var app = new Application
             {
@@ -65,7 +69,7 @@ namespace BM
                     }
                     if (older)
                     {
-                        MessageBox.Show("旧版正在运行。请右键任务栏的火焰图标，选择“退出”，然后再次打开新版。", "BurnMeter 1.1.1");
+                        MessageBox.Show("旧版正在运行。请右键任务栏的火焰图标，选择“退出”，然后再次打开新版。", "BurnMeter 1.1.2");
                         return 0;
                     }
                     wake.Set();

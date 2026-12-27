@@ -6,9 +6,9 @@
 
 ### 下载并启动
 
-1. 下载 [BurnMeter-Windows-x64-v1.1.1.zip](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip)。这是 Windows x64 便携版，需要 .NET Framework 4.8。GitHub 自动生成的 Source code 压缩包供开发使用。
+1. 下载 [BurnMeter-Windows-x64-v1.1.2.zip](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.2.zip)。这是 Windows x64 便携版，需要 .NET Framework 4.8。GitHub 自动生成的 Source code 压缩包供开发使用。
 2. 若旧版仍在运行，右键任务栏火焰，选择「退出」。在资源管理器中右键 ZIP，选择「全部解压」，放到固定、可写的目录，例如「文档」下的 `BurnMeter`。
-3. 双击解压目录里的 `BurnMeter.exe`。保留同目录下的 `libzstd.dll`，读取压缩的 Codex 日志需要它。首次使用无需管理员权限或开发工具。
+3. 双击解压目录里的 `BurnMeter.exe`。保留同目录下的 `BurnMeter.exe.config` 和 `libzstd.dll`，分别用于 .NET 运行配置和读取压缩的 Codex 日志。首次使用无需管理员权限或开发工具。
 4. 在任务栏时钟旁找到火焰。看不到图标时，展开隐藏图标区。点击火焰打开面板，右键可刷新、打开设置或退出。
 5. 前往[Windows 使用指南](USAGE.md#windows)配置需要的渠道。未安装 CLI 时仍可以使用本地日志统计和已配置的余额接口。
 
@@ -17,13 +17,13 @@
 Windows 版本尚未做代码签名。请从本仓库下载。可以在 ZIP 所在目录打开 PowerShell 并运行以下命令。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\BurnMeter-Windows-x64-v1.1.1.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\BurnMeter-Windows-x64-v1.1.2.zip
 ```
 
-v1.1.1 的 [SHA-256](../windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip.sha256) 如下，字母大小写不影响比较。
+v1.1.2 的 [SHA-256](../windows/downloads/BurnMeter-Windows-x64-v1.1.2.zip.sha256) 如下，字母大小写不影响比较。
 
 ```text
-958829ecf2d747a17cde7a25206de115631891c9d67ef55fec778fdee3994e5e
+1019faa3d53591e9f08c453bf73f2e192d8f668941013a2530f4ac4c88222afc
 ```
 
 校验值不一致时请停止运行，重新下载或[从源码构建](../windows/README.md)。不要为运行应用关闭系统安全防护。

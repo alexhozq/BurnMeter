@@ -12,7 +12,7 @@
 2. 点击「测试读取」。如果提示登录，点击「登录 Antigravity」或「登录 Antigravity 并读取额度」，在 Google 官方登录流程里选用与桌面版相同的订阅账号。无需把登录令牌或密码填进 BurnMeter。
 3. 保存并返回首页，查看 Gemini Models、Claude and GPT models 的每周和 5 小时剩余百分比。悬停可查看本地重置时间。用桌面版 **Settings → Models & Usage** 对照同一账号的数值。
 
-**Windows v1.1.1 的自动识别顺序**
+**Windows v1.1.2 的自动识别顺序**
 
 - 手填的可执行文件路径优先。留空时先检查 `%LOCALAPPDATA%\agy\bin\agy.exe`。
 - 接着检查 Windows 下载目录中的 `cli_windows_x64.exe`。此方式只接受预先核验的 Google Windows x64 CLI 1.6.4，每次启动前比对文件大小和 SHA-512。文件可以保留原名，移走后将无法按此路径发现。

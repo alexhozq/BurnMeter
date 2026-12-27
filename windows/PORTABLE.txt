@@ -1,0 +1,32 @@
+BurnMeter for Windows 1.1.2 | x64 portable
+
+适用于 Windows 10 / 11 x64，需要 .NET Framework 4.8。
+升级前右键通知区域的火焰图标并选择“退出”，再解压完整软件包。
+双击 BurnMeter.exe 启动，保留同目录的 BurnMeter.exe.config 和 libzstd.dll。
+已有设置和加密密钥继续从 %LOCALAPPDATA%\BurnMeter 读取。
+
+1.1.2 修复
+启用 .NET 系统默认 TLS 和强加密，修复 DeepSeek 等 HTTPS 余额接口连接失败。
+启动代码和随包配置均包含修复，源码构建会自动复制配置。
+连接错误提示区分超时、域名解析和 TLS 错误。
+
+DeepSeek 余额接口
+https://api.deepseek.com/user/balance
+在设置中填写自己的 API Key，然后点击“测试连接”。
+不要把 settings.json 或个人密钥放入共享软件包。
+
+源码与验证
+source\build.cmd 编译到 source\dist。
+source\test.cmd 运行本地模拟接口、CLI、界面和托盘测试。
+source\test.cmd --local 还会读取本机日志并尝试调用已安装的 CLI。
+测试数据写入 source\checks，软件包不包含个人设置、日志或密钥。
+本版完成构建、模拟接口、WPF 界面和托盘测试。
+真实 DeepSeek 查询在本次修复验证中成功，Windows 11 未实机验证。
+
+文档与源码
+https://github.com/alexhozq/BurnMeter/tree/main/windows
+https://github.com/alexhozq/BurnMeter/blob/main/docs/USAGE.md#windows
+
+许可
+BurnMeter 使用 MIT 许可，见 LICENSE.txt。
+libzstd.dll 使用 Zstandard BSD 许可，见 LICENSE-zstd.txt。

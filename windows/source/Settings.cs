@@ -310,7 +310,7 @@ namespace BM
             var add = Btn("＋  添加自定义接口…", () => Edit(null), blue, null, 1);
             add.HorizontalAlignment = HorizontalAlignment.Left;
             box.Children.Add(add);
-            body.Children.Add(Gap(Row(T("BurnMeter  1.1.1  ·  Windows", 11, dim), Btn("退出 BurnMeter", Quit, muted)), 9, 1, 4));
+            body.Children.Add(Gap(Row(T("BurnMeter  1.1.2  ·  Windows", 11, dim), Btn("退出 BurnMeter", Quit, muted)), 9, 1, 4));
         }
 
         void SourceChanged()

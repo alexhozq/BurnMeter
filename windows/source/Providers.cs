@@ -451,7 +451,13 @@ namespace BM
                             throw HttpError(res);
                     }
 
-                    throw new QueryError("连接失败，请检查网络和接口地址");
+                    if (ex.Status == WebExceptionStatus.Timeout || ex.Status == WebExceptionStatus.RequestCanceled)
+                        throw new QueryError("连接超时，请稍后重试或检查代理");
+                    if (ex.Status == WebExceptionStatus.NameResolutionFailure || ex.Status == WebExceptionStatus.ProxyNameResolutionFailure)
+                        throw new QueryError("域名解析失败，请检查 DNS 或代理");
+                    if (ex.Status == WebExceptionStatus.TrustFailure || ex.Status == WebExceptionStatus.SecureChannelFailure)
+                        throw new QueryError("TLS 安全连接失败，请检查系统时间、证书及 .NET 配置");
+                    throw new QueryError("连接失败（" + ex.Status + "），请检查网络或代理");
                 }
         }
 
