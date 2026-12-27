@@ -39,7 +39,7 @@ v1.1.0 将所有额度/余额源收敛到 **设置 → 额度与余额接口** �
 - **接口地址**：默认为 `https://api.deepseek.com/user/balance`。若使用中转或本地代理，可改为其他 `https://` 地址（或 `http://127.0.0.1` / `http://localhost`）。
 - **API Key（钥匙串）**：
   - 粘贴 `sk-...` 并点击 **保存**，密钥以 `WhenUnlockedThisDeviceOnly` 写入 macOS 钥匙串（`com.burnmeter.deepseek`）。
-  - 未在钥匙串中保存自定义 Key 时，自动以环境变量 `DEEPSEEK_API_KEY` 兜底；同时存在时钥匙串优先。
+  - 仅使用官方地址且钥匙串中未保存密钥时，才会以环境变量 `DEEPSEEK_API_KEY` 兜底；同时存在时钥匙串优先。
 - **参考折算模型与时段**：可切换 `deepseek-flash` / `deepseek-v4-pro` 及 `自动峰谷 / 空闲 / 高峰`（Asia/Shanghai 工作日 `09:00–12:00`、`14:00–18:00` 为高峰，其余为空闲）。主行展示真实货币余额（CNY / USD 分开显示，不强套百分比进度条），分割线下方次级字号显示折算参考 Token 数。
 - **测试连接**：按需发一次请求并显示解析结果与错误详情。
 
@@ -48,14 +48,14 @@ v1.1.0 将所有额度/余额源收敛到 **设置 → 额度与余额接口** �
 
 1. **名称**：在主面板展示的名称（如 `Moonshot`、`OpenRouter`）。
 2. **接口地址**：仅允许 `https://`（本地代理允许 `http://127.0.0.1` / `http://localhost`）；**禁止**在 URL 中包含用户名、密码、`?query=` 参数或 `#fragment`。
-3. **API Key**：按条目 ID 与目标地址（origin）隔离保存在 macOS 钥匙串（`com.burnmeter.provider`）。
+3. **API Key**：按条目 ID 与完整接口地址隔离保存在 macOS 钥匙串（`com.burnmeter.provider`）。
 4. **JSON 路径**：使用点分路径定位余额字段，例如 `data.available_balance`。
 5. **单位**：可选 `CNY (¥)`、`USD ($)`、`Credits`、`Tokens`。
 6. **除以系数**：默认为 `1`。若接口返回的是微单位/整数额度（例如 OneAPI 的 `quota`），填写除数（如 `500000`）即可自动换算。
 
 常见开放接口示例（请先点击 **测试连接** 确认返回值符合预期）：
 - **Moonshot / Kimi**：`https://api.moonshot.cn/v1/users/me/balance`，路径 `data.available_balance`，单位 `CNY`，除数 `1`
-- **OpenRouter**：`https://openrouter.ai/api/v1/credits`，路径 `data.total_credits`（或平台实际剩余字段），单位 `USD`，除数 `1`
+- [OpenRouter 官方接口](https://openrouter.ai/docs/api/api-reference/credits/get-remaining-credits)分别返回累计购买额和用量。请勿把 `data.total_credits` 当作余额。BurnMeter 只读取单个数值字段，需使用直接提供剩余额度的接口。
 - **SiliconFlow**：`https://api.siliconflow.cn/v1/user/info`，路径 `data.totalBalance`，单位 `CNY`，除数 `1`
 - **OneAPI / NewAPI**：`https://<your-domain>/api/user/self`，路径 `data.quota`，单位 `USD`，除数 `500000`（视站点倍率调整）
 

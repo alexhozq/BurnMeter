@@ -85,7 +85,7 @@ open /Applications/BurnMeter.app
 
 1. 进入 **额度与余额接口 → DeepSeek**，确认 **启用** 已开启。
 2. **接口地址** 默认为 `https://api.deepseek.com/user/balance`；如需经由自建中转或本地代理访问，可修改为自定义 `https://` 地址（或 `http://127.0.0.1` / `http://localhost`）。
-3. 在 **API Key** 输入框粘贴 `sk-...`，点击 **保存**（仅写入 macOS 钥匙串）。若钥匙串中未保存，则自动回退读取环境变量 `DEEPSEEK_API_KEY`。
+3. 在 **API Key** 输入框粘贴 `sk-...`，点击 **保存**（仅写入 macOS 钥匙串）。仅使用官方地址且钥匙串中未保存密钥时，才会读取环境变量 `DEEPSEEK_API_KEY`。
 4. 按需选择 **参考折算模型**（`deepseek-flash` / `deepseek-v4-pro`）与 **折算时段**（自动峰谷 / 空闲 / 高峰）。
 5. 点击 **测试连接** 确认返回正常余额后再返回主面板。
 
@@ -109,7 +109,7 @@ open /Applications/BurnMeter.app
 | 渠道 | 参考 `GET` URL | 常见 JSON 路径 | 单位 / 除以系数 |
 | :--- | :--- | :--- | :--- |
 | Moonshot / Kimi | `https://api.moonshot.cn/v1/users/me/balance` | `data.available_balance` | `CNY` / `1` |
-| OpenRouter | `https://openrouter.ai/api/v1/credits` | `data.total_credits`（或实际可用字段） | `USD` / `1` |
+| OpenRouter | 需提供剩余额度字段 | [OpenRouter 官方接口](https://openrouter.ai/docs/api/api-reference/credits/get-remaining-credits)分别返回累计购买额和用量。请勿把 `data.total_credits` 当作余额。BurnMeter 只读取单个数值字段，需使用直接提供剩余额度的接口。 | 视接口而定 |
 | SiliconFlow | `https://api.siliconflow.cn/v1/user/info` | `data.totalBalance` | `CNY` / `1` |
 | OneAPI / NewAPI | `https://<your-domain>/api/user/self` | `data.quota` | `USD` / `500000`（视站点倍率） |
 
