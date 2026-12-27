@@ -17,6 +17,7 @@ private enum QuotaSourceKind {
 struct SubscriptionQuotaView: View {
     let store: QuotaStore
     var onOpenSettings: () -> Void = {}
+    var onOpenProviderDetail: ((String) -> Void)? = nil
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -29,20 +30,68 @@ struct SubscriptionQuotaView: View {
         .task {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(3)) } catch { return }
-                store.refreshCodex()
+                if store.isProviderEnabled(QuotaProviderConfig.codexID) {
+                    store.refreshCodex()
+                }
             }
         }
     }
 
     private var sections: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
+            let showAG = store.isProviderEnabled(QuotaProviderConfig.antigravityID)
+            let showCodex = store.isProviderEnabled(QuotaProviderConfig.codexID)
+            let showDeepSeek = store.isProviderEnabled(QuotaProviderConfig.deepSeekID)
+            let enabledCustom = store.customProviders.filter(\.isEnabled)
+            let hasAny = showAG || showCodex || showDeepSeek || !enabledCustom.isEmpty
+
             VStack(alignment: .leading, spacing: NativeStyle.sectionSpacing) {
-                section(for: .antigravity, now: context.date)
-                section(for: .codex, now: context.date)
-                DeepSeekBalanceSection(
-                    store: store,
-                    onOpenSettings: onOpenSettings
-                )
+                if showAG {
+                    section(for: .antigravity, now: context.date)
+                }
+                if showCodex {
+                    section(for: .codex, now: context.date)
+                }
+                if showDeepSeek {
+                    DeepSeekBalanceSection(
+                        store: store,
+                        onOpenSettings: {
+                            if let open = onOpenProviderDetail {
+                                open(QuotaProviderConfig.deepSeekID)
+                            } else {
+                                onOpenSettings()
+                            }
+                        }
+                    )
+                }
+                ForEach(enabledCustom) { custom in
+                    CustomBalanceSection(
+                        config: custom,
+                        store: store,
+                        onOpenSettings: {
+                            if let open = onOpenProviderDetail {
+                                open(custom.id)
+                            } else {
+                                onOpenSettings()
+                            }
+                        }
+                    )
+                }
+                if !hasAny {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("已停用所有额度来源")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                        Button("前往设置启用…") {
+                            onOpenSettings()
+                        }
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Color.accentColor)
+                        .buttonStyle(.plain)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .nativeGroupContainer(colorScheme: colorScheme)
+                }
             }
         }
     }
@@ -603,5 +652,109 @@ private struct DeepSeekBalanceSection: View {
             parts.append("更新于 \(timeText)")
         }
         return parts.joined(separator: "，")
+    }
+}
+
+private struct CustomBalanceSection: View {
+    let config: QuotaProviderConfig
+    let store: QuotaStore
+    let onOpenSettings: () -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let snapshot = store.customSnapshots[config.id]
+        let error = store.customErrors[config.id]
+        let isBusy = store.customBusy.contains(config.id)
+
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(config.name.isEmpty ? "自定义接口" : config.name)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text("API")
+                    .font(.system(size: 11, weight: .regular))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 4)
+
+            VStack(alignment: .leading, spacing: 4) {
+                if error == .invalidKey {
+                    HStack {
+                        Text("密钥无效")
+                            .font(.system(size: 12))
+                            .foregroundStyle(NativeStyle.meterWarning)
+                        Spacer()
+                        Button("检查设置") {
+                            onOpenSettings()
+                        }
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Color.accentColor)
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.vertical, 2)
+                } else if let snapshot {
+                    let balanceColor: Color = {
+                        if snapshot.isDepleted { return NativeStyle.meterCritical }
+                        if snapshot.isLow { return NativeStyle.meterWarning }
+                        return .primary
+                    }()
+
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("可用余额")
+                            .font(.system(size: 12.5, weight: .regular))
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(snapshot.formattedValue)
+                            .font(.system(size: 13, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(balanceColor)
+                    }
+                } else if isBusy {
+                    Text("读取中…")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 2)
+                } else if let error {
+                    HStack {
+                        Text(error.userMessage)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer()
+                        Button("重试") {
+                            store.refreshCustom(providerID: config.id, force: true)
+                        }
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Color.accentColor)
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.vertical, 2)
+                } else {
+                    Text("读取中…")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 2)
+                }
+            }
+            .nativeGroupContainer(colorScheme: colorScheme)
+
+            if let snapshot, error != .invalidKey {
+                let timeText = snapshot.updated.formatted(date: .omitted, time: .shortened)
+                let labelText: String = {
+                    if let error {
+                        return "上次记录 \(timeText) · \(error.staleTimestampTag)"
+                    }
+                    return "更新于 \(timeText)"
+                }()
+                Text(labelText)
+                    .font(.system(size: 10.5, weight: .regular))
+                    .monospacedDigit()
+                    .foregroundStyle(error != nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tertiary))
+                    .padding(.horizontal, 4)
+            }
+        }
     }
 }

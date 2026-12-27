@@ -129,8 +129,8 @@ enum DeepSeekBalanceClient {
         return (nil, .none)
     }
 
-    static func makeRequest(apiKey: String) -> URLRequest {
-        var request = URLRequest(url: endpoint)
+    static func makeRequest(apiKey: String, endpointURL: URL = endpoint) -> URLRequest {
+        var request = URLRequest(url: endpointURL)
         request.httpMethod = "GET"
         request.timeoutInterval = defaultTimeout
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
@@ -140,10 +140,11 @@ enum DeepSeekBalanceClient {
 
     static func fetchBalance(
         apiKey: String,
+        endpointURL: URL = endpoint,
         now: Date = Date(),
-        loader: DataLoader = { request in try await URLSession.shared.data(for: request) }
+        loader: DataLoader = { request in try await BalanceTransport.data(for: request) }
     ) async -> Result<DeepSeekBalanceSnapshot, DeepSeekFetchError> {
-        let request = makeRequest(apiKey: apiKey)
+        let request = makeRequest(apiKey: apiKey, endpointURL: endpointURL)
         do {
             let (data, response) = try await loader(request)
             guard let http = response as? HTTPURLResponse else {

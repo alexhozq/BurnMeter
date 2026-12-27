@@ -45,6 +45,12 @@ struct PopoverView: View {
             case .pricingEditor:
                 PricingEditorView(appState: appState)
                     .transition(.opacity.combined(with: .move(edge: .trailing)))
+            case .providerDetail(let providerID):
+                QuotaConnectionsView(appState: appState, providerID: providerID, isNewCustom: false)
+                    .transition(.opacity.combined(with: .move(edge: .trailing)))
+            case .newCustomProvider:
+                QuotaConnectionsView(appState: appState, providerID: nil, isNewCustom: true)
+                    .transition(.opacity.combined(with: .move(edge: .trailing)))
             }
         }
         .frame(width: 340)
@@ -77,7 +83,8 @@ struct PopoverView: View {
             if showQuotas {
                 SubscriptionQuotaView(
                     store: appState.quotas,
-                    onOpenSettings: { appState.navigateTo(.settings, focusDeepSeek: true) }
+                    onOpenSettings: { appState.navigateTo(.settings) },
+                    onOpenProviderDetail: { id in appState.navigateTo(.providerDetail(providerID: id)) }
                 )
             } else {
                 if appState.demoMode != .off {

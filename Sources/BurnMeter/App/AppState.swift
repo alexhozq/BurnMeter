@@ -6,6 +6,8 @@ enum PopoverRoute: Sendable, Equatable {
     case dashboard
     case settings
     case pricingEditor
+    case providerDetail(providerID: String)
+    case newCustomProvider
 }
 
 struct TurnBurstGate: Sendable, Equatable {

@@ -4,8 +4,6 @@ struct SettingsView: View {
     @Bindable var appState: AppState
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var deepSeekKeyDraft = ""
-    @State private var deepSeekKeyMessage: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -16,14 +14,14 @@ struct SettingsView: View {
                         displayAndNotificationsSection
                         metricAndThresholdsSection
                         sourcesAndPricingSection
-                        deepSeekSection
-                            .id("deepseek-settings")
+                        providersSection
+                            .id("providers-settings")
                     }
                 }
                 .frame(maxHeight: 470)
                 .onAppear {
                     if appState.focusDeepSeekSettings {
-                        let action = { proxy.scrollTo("deepseek-settings", anchor: .bottom) }
+                        let action = { proxy.scrollTo("providers-settings", anchor: .bottom) }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                             if reduceMotion {
                                 action()
@@ -436,131 +434,68 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Section 4: DeepSeek Balance
+    // MARK: - Section 4: Quota & Balance Providers
 
-    private var deepSeekSection: some View {
+    private var providersSection: some View {
         let store = appState.quotas
-        let keySource = store.deepSeekKeySource
-        let isInvalidKey = store.deepSeekError == .invalidKey && keySource != .none
-        let statusText = isInvalidKey ? "已保存 · 密钥无效" : keySource.statusText
 
         return VStack(alignment: .leading, spacing: 5) {
-            Text("DeepSeek 余额")
+            Text("额度与余额接口")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
 
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text("凭证状态")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    Text(statusText)
-                        .font(.system(size: 11))
-                        .foregroundStyle(isInvalidKey ? NativeStyle.meterWarning : .secondary)
-                }
-
-                HStack(spacing: 6) {
-                    SecureField("sk-...", text: $deepSeekKeyDraft)
-                        .textFieldStyle(.roundedBorder)
-                        .controlSize(.small)
-                        .font(.system(size: 11))
-
-                    Button("保存") {
-                        let ok = store.saveDeepSeekKey(deepSeekKeyDraft)
-                        if ok {
-                            deepSeekKeyDraft = ""
-                            deepSeekKeyMessage = "已保存至钥匙串并开始查询"
-                        } else {
-                            deepSeekKeyMessage = "保存失败，请检查输入"
-                        }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(store.providers.enumerated()), id: \.element.id) { index, provider in
+                    if index > 0 {
+                        Divider().opacity(NativeStyle.dividerOpacity(for: colorScheme))
                     }
-                    .controlSize(.small)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(deepSeekKeyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
+                    let summary = store.providerStatusSummary(for: provider)
+                    Button {
+                        appState.navigateTo(.providerDetail(providerID: provider.id))
+                    } label: {
+                        HStack(spacing: 8) {
+                            Text(provider.name.isEmpty ? "自定义接口" : provider.name)
+                                .font(.system(size: 12.5, weight: .regular))
+                                .foregroundStyle(provider.isEnabled ? .primary : .secondary)
+                                .lineLimit(1)
 
-                if keySource == .keychain {
-                    HStack {
-                        Spacer()
-                        Button("清除钥匙串中的 Key") {
-                            let fallbackSource = store.clearDeepSeekKey()
-                            if fallbackSource == .environment {
-                                deepSeekKeyMessage = "已清除钥匙串 Key，当前回退至环境变量"
-                            } else {
-                                deepSeekKeyMessage = "已清除钥匙串 Key"
-                            }
+                            Spacer(minLength: 8)
+
+                            Text(summary.text)
+                                .font(.system(size: 11, weight: .regular))
+                                .foregroundStyle(summary.isWarning ? NativeStyle.meterWarning : .secondary)
+                                .lineLimit(1)
+
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.tertiary)
                         }
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(NativeStyle.meterCritical)
-                        .buttonStyle(.plain)
+                        .frame(minHeight: 34)
+                        .contentShape(Rectangle())
                     }
-                } else if keySource == .environment {
-                    Text("留空时自动使用环境变量 DEEPSEEK_API_KEY。")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.tertiary)
-                }
-
-                if let msg = deepSeekKeyMessage {
-                    Text(msg)
-                        .font(.system(size: 10))
-                        .foregroundStyle(msg.contains("失败") ? NativeStyle.meterCritical : .secondary)
+                    .buttonStyle(.plain)
                 }
 
                 Divider().opacity(NativeStyle.dividerOpacity(for: colorScheme))
 
-                HStack {
-                    Text("参考折算模型")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    Picker(
-                        "参考折算模型",
-                        selection: Binding(
-                            get: { store.deepSeekEstimateModel },
-                            set: { store.deepSeekEstimateModel = $0 }
-                        )
-                    ) {
-                        ForEach(DeepSeekEstimateModel.allCases) { model in
-                            Text(model.displayName).tag(model)
-                        }
+                Button {
+                    appState.navigateTo(.newCustomProvider)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 11, weight: .medium))
+                        Text("添加自定义接口…")
+                            .font(.system(size: 12, weight: .medium))
+                        Spacer()
                     }
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .frame(width: 152)
+                    .foregroundStyle(Color.accentColor)
+                    .frame(minHeight: 34)
+                    .contentShape(Rectangle())
                 }
-                .help(store.deepSeekEstimateModel.assumptionSummary(
-                    currency: store.deepSeek?.primaryBalance?.currency ?? "CNY",
-                    period: store.deepSeekEstimatePeriod
-                ))
-
-                HStack {
-                    Text("估算时段")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    Picker(
-                        "估算时段",
-                        selection: Binding(
-                            get: { store.deepSeekEstimatePeriod },
-                            set: { store.deepSeekEstimatePeriod = $0 }
-                        )
-                    ) {
-                        ForEach(DeepSeekEstimatePeriod.allCases) { period in
-                            Text(period.label).tag(period)
-                        }
-                    }
-                    .labelsHidden()
-                    .controlSize(.small)
-                    .frame(width: 152)
-                }
-
-                Text("密钥仅存入 macOS 钥匙串；仅打开弹窗或手动刷新时按需查询。")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.tertiary)
+                .buttonStyle(.plain)
             }
-            .nativeGroupContainer(colorScheme: colorScheme)
+            .nativeGroupContainer(colorScheme: colorScheme, paddingH: 12, paddingV: 2)
         }
     }
 }

@@ -1,4 +1,4 @@
-# BurnMeter 使用指南
+# BurnMeter 使用与配置指南
 
 启动 BurnMeter 后，点击 macOS 菜单栏右上角的火焰图标即可展开监控弹窗。
 
@@ -14,46 +14,66 @@
 
 ---
 
-## 2. 剩余额度页
+## 2. 配置额度与余额接口（设置 → 额度与余额接口）
 
-### 2.1 Antigravity
-展示两个官方模型分组（`Gemini Models`、`Claude and GPT models`）各自的 **每周 / 5 小时** 窗口：
-- 左列为窗口名称，中列为距离重置的倒计时，右列为剩余百分比。
-- 鼠标悬停在任意行上可查看精确的本地重置时间。
-- 刷新机制：打开弹窗且距上次更新 `>= 60s` 时按需调用 `agy usage --json`，也可点击顶栏刷新强制拉取；不会在后台静默轮询。
+v1.1.0 将所有额度/余额源收敛到 **设置 → 额度与余额接口** 列表中（对标 macOS 系统设置 Inset Grouped 二级页面风格）。每行展示渠道名称、当前状态与箭头 `>`，点击即可进入对应的二级详情页。
 
-### 2.2 Codex
-被动读取本地 `~/.codex/sessions` 中最新的 `token_count.rate_limits`（`limit_id = codex`）：
-- 展示 **5 小时 / 每周** 两个窗口的剩余百分比与重置倒计时。
-- 底部单独一行显示 **额外额度**：
-  - `0` 表示来源明确返回余额为 0；
-  - `—` 表示来源未提供该字段。
-- 弹窗打开时每 3 秒仅增量读取本地日志，无网络请求。
+### 2.1 Antigravity（本地 CLI）
+- **启用开关**：关闭后将隐藏该渠道且不再调用 `agy`。
+- **`agy` 路径**：默认留空自动探测（如 `/Applications/Gemini.app/Contents/Helpers/agy` 或 `PATH`）；如需指定其他安装路径，可手动填写绝对路径。
+- **测试读取**：立即按需执行一次 `agy usage --json` 校验分组解析结果。
+- **主面板展示**：`Gemini Models` 与 `Claude and GPT models` 的 **每周 / 5 小时** 剩余百分比与倒计时（悬停可查看精确本地重置时间）。
 
-### 2.3 DeepSeek
-通过官方接口 `GET https://api.deepseek.com/user/balance` 查询账户真实货币余额：
-- **主行（可用余额）**：优先展示非零币种（如 `¥254.14`）；若 `CNY` 与 `USD` 同时非零，会分开逐行展示，不做固定汇率合并。
-- **拆分副行**：仅在 `granted_balance > 0`（有官方赠金）时显示充值 / 赠送明细。
-- **折算参考（约合可用）**：位于分割线下方，采用次级字号显示，按你在设置页选择的参考模型（`deepseek-flash` / `deepseek-v4-pro`）及峰谷分时规则（Asia/Shanghai 工作日 `09:00–12:00`、`14:00–18:00` 为高峰，其余为空闲）估算；鼠标悬停可查看完整单价假设与纯输出保守下界。
-- **不画百分比进度条**：DeepSeek 为预付费金额账户，无固定上限分母。
+### 2.2 Codex（本地日志 + `app-server` 实时刷新）
+- **启用开关**：关闭后隐藏该渠道并停止刷新。
+- **`codex` 路径**：默认留空自动探测 `PATH` 或 `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`，也可手动覆盖。
+- **会话日志目录**：默认读取 `~/.codex/sessions`。
+- **测试读取**：验证当前路径与日志/RPC 读取是否正常。
+- **刷新机制（双通道）**：
+  - 弹窗打开时每 3 秒增量读取本地 `~/.codex/sessions` 中的 `token_count.rate_limits`（`limit_id = codex`）。
+  - 打开弹窗且距上次更新 `≥ 60s`、任一窗口 `reset <= now` 到期，或点击手动刷新（`⌘R`）时，通过 `codex` 二进制短连接调用 `app-server` JSON-RPC 拉取最新快照（5s 超时，读完立即关闭 stdin 并回收子进程，零僵尸进程）。
+- **额外额度显示**：严格区分 `0`（来源明确返回 0）与 `—`（来源未提供该字段）。
 
-### 2.4 状态与颜色语义
+### 2.3 DeepSeek（官方余额 API）
+- **启用开关**：关闭后不再发起任何请求。
+- **接口地址**：默认为 `https://api.deepseek.com/user/balance`。若使用中转或本地代理，可改为其他 `https://` 地址（或 `http://127.0.0.1` / `http://localhost`）。
+- **API Key（钥匙串）**：
+  - 粘贴 `sk-...` 并点击 **保存**，密钥以 `WhenUnlockedThisDeviceOnly` 写入 macOS 钥匙串（`com.burnmeter.deepseek`）。
+  - 未在钥匙串中保存自定义 Key 时，自动以环境变量 `DEEPSEEK_API_KEY` 兜底；同时存在时钥匙串优先。
+- **参考折算模型与时段**：可切换 `deepseek-flash` / `deepseek-v4-pro` 及 `自动峰谷 / 空闲 / 高峰`（Asia/Shanghai 工作日 `09:00–12:00`、`14:00–18:00` 为高峰，其余为空闲）。主行展示真实货币余额（CNY / USD 分开显示，不强套百分比进度条），分割线下方次级字号显示折算参考 Token 数。
+- **测试连接**：按需发一次请求并显示解析结果与错误详情。
+
+### 2.4 自定义余额接口（`+ 添加自定义接口…`）
+适用于任何支持 `GET <URL>` + `Authorization: Bearer <Key>` 并返回 JSON 数值余额的第三方模型平台或中转站：
+
+1. **名称**：在主面板展示的名称（如 `Moonshot`、`OpenRouter`）。
+2. **接口地址**：仅允许 `https://`（本地代理允许 `http://127.0.0.1` / `http://localhost`）；**禁止**在 URL 中包含用户名、密码、`?query=` 参数或 `#fragment`。
+3. **API Key**：按条目 ID 与目标地址（origin）隔离保存在 macOS 钥匙串（`com.burnmeter.provider`）。
+4. **JSON 路径**：使用点分路径定位余额字段，例如 `data.available_balance`。
+5. **单位**：可选 `CNY (¥)`、`USD ($)`、`Credits`、`Tokens`。
+6. **除以系数**：默认为 `1`。若接口返回的是微单位/整数额度（例如 OneAPI 的 `quota`），填写除数（如 `500000`）即可自动换算。
+
+常见开放接口示例（请先点击 **测试连接** 确认返回值符合预期）：
+- **Moonshot / Kimi**：`https://api.moonshot.cn/v1/users/me/balance`，路径 `data.available_balance`，单位 `CNY`，除数 `1`
+- **OpenRouter**：`https://openrouter.ai/api/v1/credits`，路径 `data.total_credits`（或平台实际剩余字段），单位 `USD`，除数 `1`
+- **SiliconFlow**：`https://api.siliconflow.cn/v1/user/info`，路径 `data.totalBalance`，单位 `CNY`，除数 `1`
+- **OneAPI / NewAPI**：`https://<your-domain>/api/user/self`，路径 `data.quota`，单位 `USD`，除数 `500000`（视站点倍率调整）
+
+### 2.5 凭证与地址变更安全规则
+- **更换域名/端口**：编辑接口地址后，草稿密钥会被清空，旧测试结果立即失效；必须勾选 **确认使用 `<scheme>://<host>[:port]`** 并重新输入 API Key 才能测试或保存，防止旧密钥被误发至新域名。
+- **禁止自动跳转**：余额请求禁止跟随 HTTP `301/302/303/307/308` 重定向，防止密钥泄露给跳转目标。
+- **钥匙串失败保护**：若钥匙串保存、清除或删除失败，应用会保留原有配置/状态并在界面以红字提示错误，不会误报成功。
+- **失败隔离**：单个渠道失败或超时不会拖慢其他源刷新；未启用或返回 HTTP `401` 的渠道停止后台重试。
+
+---
+
+## 3. 剩余额度页状态与颜色语义
+
 - **正常（`≥ 20%`）**：中性石墨色进度条与 `.primary` 文字。
 - **偏低（`0% < x < 20%`）**：系统橙色提醒。
 - **耗尽（`0%`）**：显示 `已用尽 0%`（系统红色，仅留中性空槽）。
 - **过期（重置时间已过）**：显示 `待更新`，避免误报耗尽。
-- **离线 / 失败**：保留上次成功记录，并在组外时间戳标明状态（如 `上次记录 HH:mm · 离线`）；若遇到 HTTP `401`，将清除缓存并提示前往设置检查 Key；遇到 HTTP `429` 会遵循 `Retry-After`（默认 120s）冷却退避。
-
----
-
-## 3. 配置 DeepSeek API Key
-
-1. 在「剩余额度」页点击 DeepSeek 卡片中的 **去设置**（或点击顶栏齿轮图标 `⌘,`）。
-2. 在 **DeepSeek 余额** 分组中粘贴你的 API Key（`sk-...`），点击 **保存**。
-3. Key 仅保存在本机 **macOS 钥匙串**（`WhenUnlockedThisDeviceOnly`），不会写入明文配置文件或日志。
-4. 可在同分组下切换 **参考折算模型**（`deepseek-flash` / `deepseek-v4-pro`）及 **折算时段**（自动峰谷 / 空闲 / 高峰）。
-
-> 也支持通过环境变量 `DEEPSEEK_API_KEY` 提供（当钥匙串中未保存自定义 Key 时自动作为兜底）。若同时存在，钥匙串优先级更高。
+- **离线 / 失败**：保留上次成功记录，并在组外时间戳标明状态（如 `上次记录 HH:mm · 离线`）；若遇到 HTTP `401`，清除缓存并提示检查 Key；遇到 HTTP `429` 遵循 `Retry-After`（默认 120s）冷却退避。
 
 ---
 
@@ -69,7 +89,7 @@
 
 ---
 
-## 5. 设置页常用选项
+## 5. 其他设置选项
 
 - **通用与显示**：
   - 菜单栏显示模式（仅火焰 / 火焰 + 数值 等）
