@@ -1,0 +1,37 @@
+name: Validate native menu bar placement
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/macos-menu-validation.yml']
+permissions:
+  contents: read
+jobs:
+  mac:
+    if: github.event.before == 'abdffa1888f1430bcfa34bff2092fc6be621baec'
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test and package the Apple Silicon app
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          swift --version
+          bash scripts/test.sh
+          bash scripts/package-app.sh "$RUNNER_TEMP/product/BurnMeter.app" -Xswiftc -gnone
+          cd "$RUNNER_TEMP/product"
+          codesign --verify --deep --strict BurnMeter.app
+          test "$(lipo -archs BurnMeter.app/Contents/MacOS/BurnMeter)" = arm64
+          zip -q -X -9 -r BurnMeter-macOS-arm64.zip BurnMeter.app
+          shasum -a 256 BurnMeter-macOS-arm64.zip | tee BurnMeter-macOS-arm64.zip.sha256
+          unzip -q BurnMeter-macOS-arm64.zip -d check
+          codesign --verify --deep --strict check/BurnMeter.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BurnMeter-macOS
+          path: ${{ runner.temp }}/product/BurnMeter-macOS-arm64.zip*
+          if-no-files-found: error
+          retention-days: 3
