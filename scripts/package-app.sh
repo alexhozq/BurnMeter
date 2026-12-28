@@ -8,10 +8,11 @@ OUTPUT_APP="${1:-${WORKSPACE_DIR}/outputs/BurnMeter.app}"
 
 cd "${PROJECT_DIR}"
 
+if [[ $# -gt 0 ]]; then shift; fi
 echo "[1/4] Building BurnMeter (release)..."
-swift build -c release
+swift build -c release "$@"
 
-BIN_DIR="$(swift build -c release --show-bin-path)"
+BIN_DIR="$(swift build -c release "$@" --show-bin-path)"
 BINARY_PATH="${BIN_DIR}/BurnMeter"
 if [[ ! -x "${BINARY_PATH}" ]]; then
     echo "ERROR: release binary not found at ${BINARY_PATH}" >&2
@@ -48,9 +49,9 @@ cat > "${OUTPUT_APP}/Contents/Info.plist" <<'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.1.0</string>
+    <string>1.2.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
     <key>LSUIElement</key>

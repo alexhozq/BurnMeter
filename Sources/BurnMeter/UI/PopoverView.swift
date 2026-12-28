@@ -7,6 +7,11 @@ struct PopoverView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @AppStorage(PanelKey.theme) private var theme = PanelTheme.system
+    @AppStorage(PanelKey.opacity) private var panelOpacity = 0.85
+    @AppStorage(PanelKey.corner) private var corner = PanelCorner.topRight
+    @AppStorage(PanelKey.locked) private var locked = false
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var showQuotas: Bool
     @State private var hoveredBucket: SparklineBucket?
     @State private var isModelsExpanded = false
@@ -54,6 +59,16 @@ struct PopoverView: View {
             }
         }
         .frame(width: 340)
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                Color(nsColor: .windowBackgroundColor)
+                    .opacity(reduceTransparency ? 1 : min(1, max(0.35, panelOpacity)))
+            }
+            .allowsHitTesting(false)
+        }
+        .background(PanelPlacement(corner: $corner, locked: locked))
+        .preferredColorScheme(theme.scheme)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: appState.activePopoverRoute)
         .onAppear {
             appState.onPopoverAppear()
@@ -112,8 +127,14 @@ struct PopoverView: View {
             Text("BurnMeter")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                .overlay(PanelPlacement(corner: $corner, locked: locked, handle: true))
+                .help(locked ? "当前位置已锁定" : "拖动标题可切换停靠角落")
 
-            Spacer(minLength: 4)
+            NativeIconButton(systemImage: locked ? "lock.fill" : "lock.open",
+                             tooltip: locked ? "解锁位置" : "锁定当前位置") {
+                locked.toggle()
+            }
 
             NativeIconButton(
                 systemImage: "arrow.clockwise",
@@ -455,6 +476,8 @@ struct PopoverView: View {
                 .opacity(NativeStyle.dividerOpacity(for: colorScheme))
 
             fiveHourWindowBar
+            Text("仅统计本地 Antigravity 日志，不代表订阅剩余额度。")
+                .font(.system(size: 10)).foregroundStyle(.secondary)
         }
         .nativeGroupContainer(colorScheme: colorScheme)
     }
@@ -475,7 +498,8 @@ struct PopoverView: View {
 
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("5h 窗口")
+                Text("5h 窗口 · 自设预算")
+                    .help("仅统计本地 Antigravity 过去 5 小时的 Token 消耗与自设预算之比")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .fixedSize()

@@ -5,15 +5,19 @@
 | 系统 | 下载 | 安装与使用 |
 | --- | --- | --- |
 | Windows 10 / 11 · x64 | [Windows v1.1.2 便携包](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.2.zip) | [安装与升级](docs/INSTALL.md#windows) · [使用与配置](docs/USAGE.md#windows) · [源码](windows/) |
-| macOS 14+ · Apple Silicon | [macOS v1.1.0 发布页](https://github.com/alexhozq/BurnMeter/releases/tag/v1.1.0) | [安装与升级](docs/INSTALL.md#macos) · [使用与配置](docs/USAGE.md#macos) · [源码](Sources/BurnMeter/) |
+| macOS 14+ · Apple Silicon | [macOS v1.2.0](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/macos/downloads/BurnMeter-v1.2.0-macOS-arm64.zip) · [SHA-256](macos/downloads/BurnMeter-v1.2.0-macOS-arm64.zip.sha256) | [安装与升级](docs/INSTALL.md#macos) · [使用与配置](docs/USAGE.md#macos) · [源码](Sources/BurnMeter/) |
 
-两个平台单独发布，版本号可能不同。Windows 选 `BurnMeter-Windows-x64-v1.1.2.zip`，Mac 选 `BurnMeter-v1.1.0-macOS-arm64.zip`。Intel Mac 可按安装指南从源码编译。
+两个平台单独发布，版本号可能不同。Windows 选 `BurnMeter-Windows-x64-v1.1.2.zip`，Mac 选 `BurnMeter-v1.2.0-macOS-arm64.zip`。Intel Mac 可按安装指南从源码编译。
+
+### macOS v1.2.0
+
+在「设置 → 通用与窗口」里切换圆环与条形、主题、磨砂不透明度和火焰悬停信息。拖动 BurnMeter 标题让面板吸附到最近的角落，点击锁形按钮固定位置。此版本用 SwiftUI 实现 Windows Custom 的主要交互，保留 Mac 的菜单栏、快捷键与钥匙串。旧版仍可在 [macOS v1.1.0 发布页](https://github.com/alexhozq/BurnMeter/releases/tag/v1.1.0) 下载。
 
 ### Windows Custom 修改版
 
-[下载 Windows x64 Custom 便携包](windows/downloads/BurnMeter-Windows-x64-Custom.zip?raw=1) · [SHA-256](windows/downloads/BurnMeter-Windows-x64-Custom.zip.sha256)
+[下载 Windows x64 Custom 便携包](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-Custom.zip) · [SHA-256](windows/downloads/BurnMeter-Windows-x64-Custom.zip.sha256)
 
-此分支版本增加双环或条形额度、主题、磨砂不透明度、四角贴边与位置锁定。退出正在使用的 BurnMeter，将 ZIP 完整解压到独立目录，保留同目录的配置文件和 DLL。包内说明沿用 1.1.1，未附对应的修改版源码。仓库的 Windows 源码仍对应上表的 1.1.2 版本。两个版本使用同一用户配置，请先备份再切换。
+此便携包增加双环或条形额度、主题、磨砂不透明度、四角贴边与位置锁定。退出正在使用的 BurnMeter，将 ZIP 完整解压到独立目录，保留同目录的配置文件和 DLL。包内说明沿用 1.1.1，未附对应的修改版源码。仓库的 Windows 源码仍对应上表的 1.1.2 版本。两个版本使用同一用户配置，请先备份再切换。
 
 ## 第一次打开
 
@@ -25,7 +29,7 @@
 
 ## 主要功能
 
-- **剩余额度**显示服务端返回的模型组、剩余比例和重置倒计时。Antigravity 支持 Gemini 和 Claude/GPT 两组额度，Codex 支持 5 小时、每周及额外额度。Windows 还可识别 30 天窗口。
+- **剩余额度**显示服务端返回的模型组、剩余比例和重置倒计时。Antigravity 支持 Gemini 和 Claude/GPT 两组额度，Codex 支持 5 小时、每周及额外额度。两个平台均可识别服务端提供的 30 天窗口。
 - **账户余额**按币种显示。DeepSeek 可根据模型和峰谷时段折算参考 Token 数。自定义渠道可从 GET JSON 响应中读取单个余额字段并换算单位。
 - **消耗统计**汇总本地 Antigravity App 和 CLI 用量。可切换净新增与总吞吐，查看近 60 分钟曲线、5 小时滚动预算、缓存命中率和今日模型分布。点击模型行可筛选曲线。
 - **火焰**有 Idle、Cruise、Boost、Overdrive 四档。通过「试烧」预览动画，结束时选「关」恢复真实数据。支持预算提醒、开机启动和自定义模型定价。
@@ -34,7 +38,7 @@
 
 ## 界面预览
 
-以下截图使用演示数据。
+以下为早期版本的演示截图。Windows Custom 和 macOS v1.2.0 的额度图表与窗口设置已有变化。
 
 | 平台 | 剩余额度 · 浅色 | 消耗统计 · 深色 |
 | --- | --- | --- |

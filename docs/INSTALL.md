@@ -6,6 +6,8 @@
 
 ### 下载并启动
 
+如需双环和窗口定制，可选 [Windows Custom 原包](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-Custom.zip)（[SHA-256](../windows/downloads/BurnMeter-Windows-x64-Custom.zip.sha256)）。先退出旧版，备份 `%LOCALAPPDATA%\BurnMeter`，再解压到单独目录。下方命令请换成实际文件名。Custom 的包内说明标注 1.1.1，没有附修改版源码，无法确认是否包含 v1.1.2 的 DeepSeek 连接修复。
+
 1. 下载 [BurnMeter-Windows-x64-v1.1.2.zip](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/windows/downloads/BurnMeter-Windows-x64-v1.1.2.zip)。这是 Windows x64 便携版，需要 .NET Framework 4.8。GitHub 自动生成的 Source code 压缩包供开发使用。
 2. 若旧版仍在运行，右键任务栏火焰，选择「退出」。在资源管理器中右键 ZIP，选择「全部解压」，放到固定、可写的目录，例如「文档」下的 `BurnMeter`。
 3. 双击解压目录里的 `BurnMeter.exe`。保留同目录下的 `BurnMeter.exe.config` 和 `libzstd.dll`，分别用于 .NET 运行配置和读取压缩的 Codex 日志。首次使用无需管理员权限或开发工具。
@@ -66,20 +68,17 @@ v1.1.2 的 [SHA-256](../windows/downloads/BurnMeter-Windows-x64-v1.1.2.zip.sha25
 
 ### 2. 方式一：下载预编译包安装（推荐）
 
-1. 打开 [GitHub Releases](https://github.com/alexhozq/BurnMeter/releases/tag/v1.1.0)，下载 `BurnMeter-v1.1.0-macOS-arm64.zip`。
-2. 双击解压得到 `BurnMeter.app`，将其拖入 `/Applications`（应用程序）目录。
-3. 启动 **BurnMeter.app**，菜单栏右上角会出现火焰图标（本应用启用 `LSUIElement = true`，不占用 Dock 图标）。
+1. 下载 [BurnMeter-v1.2.0-macOS-arm64.zip](https://github.com/alexhozq/BurnMeter/raw/refs/heads/main/macos/downloads/BurnMeter-v1.2.0-macOS-arm64.zip)。在终端运行下面的命令，将结果与 [SHA-256](../macos/downloads/BurnMeter-v1.2.0-macOS-arm64.zip.sha256) 对照。校验不一致时请停止安装。
+2. 退出正在运行的旧版，保留原有应用备份。双击 ZIP 解压，将 `BurnMeter.app` 拖入「应用程序」。
+3. 打开应用，点击菜单栏的火焰进入「设置 → 通用与窗口」。应用不占用 Dock 图标。需要回退时可下载 [v1.1.0](https://github.com/alexhozq/BurnMeter/releases/tag/v1.1.0)。
 
-#### 首次打开被系统拦截（Gatekeeper）
+```bash
+shasum -a 256 ~/Downloads/BurnMeter-v1.2.0-macOS-arm64.zip
+```
 
-由于当前使用 ad-hoc 本地签名（未经 Apple 公证），首次从下载目录打开时 macOS 可能提示“无法验证开发者”或“无法打开”。可任选以下方式放行：
+#### 首次打开
 
-1. 前往 **系统设置 → 隐私与安全性**，在底部找到 BurnMeter 提示并点击 **仍要打开**；
-2. 或在终端执行以下命令清除隔离属性后启动：
-   ```bash
-   xattr -cr /Applications/BurnMeter.app
-   open /Applications/BurnMeter.app
-   ```
+此包使用本地临时签名，未经 Apple 公证。若系统提示无法验证开发者，请先确认文件来源和校验值。信任该版本后，可在「系统设置 → 隐私与安全性」查看针对 BurnMeter 的打开选项。
 
 ---
 

@@ -19,13 +19,13 @@ struct SubscriptionQuotaView: View {
     var onOpenSettings: () -> Void = {}
     var onOpenProviderDetail: ((String) -> Void)? = nil
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ViewThatFits(in: .vertical) {
             sections
             ScrollView { sections }.frame(maxHeight: 460)
         }
+        .frame(maxHeight: 460)
         .onAppear { store.refresh() }
         .task {
             while !Task.isCancelled {
@@ -105,9 +105,11 @@ struct SubscriptionQuotaView: View {
         return VStack(alignment: .leading, spacing: 5) {
             // Outer header (Inset Grouped style)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Circle().fill(isAG ? Color.blue : Color.purple).frame(width: 7, height: 7)
                 Text(source.title)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(.primary)
+                if busy { ProgressView().controlSize(.mini) }
                 Spacer(minLength: 8)
                 if let plan = snapshot?.plan, !plan.isEmpty {
                     Text(plan)
@@ -115,6 +117,13 @@ struct SubscriptionQuotaView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
+                Button {
+                    if let open = onOpenProviderDetail {
+                        open(isAG ? QuotaProviderConfig.antigravityID : QuotaProviderConfig.codexID)
+                    } else { onOpenSettings() }
+                } label: {
+                    Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
+                }.buttonStyle(.plain).help("设置 " + source.title)
             }
             .padding(.horizontal, 4)
 
@@ -122,53 +131,15 @@ struct SubscriptionQuotaView: View {
             VStack(alignment: .leading, spacing: 4) {
                 if let snapshot {
                     if isAG {
-                        let groups = ["gemini", "3p"]
-                        ForEach(Array(groups.enumerated()), id: \.element) { index, group in
-                            if index > 0 {
-                                Divider()
-                                    .opacity(NativeStyle.dividerOpacity(for: colorScheme))
-                                    .padding(.vertical, 4)
-                            }
-                            let title = group == "gemini" ? "Gemini Models" : "Claude and GPT models"
-                            Text(title)
-                                .font(.system(size: 11.5, weight: .semibold))
-                                .foregroundStyle(.primary)
-                                .lineLimit(1)
-                                .padding(.top, index == 0 ? 1 : 0)
-                            QuotaRowView(
-                                name: "每周",
-                                window: snapshot.windows[group + "-weekly"],
-                                now: now,
-                                source: source.title,
-                                group: title,
-                                reduceMotion: reduceMotion
-                            )
-                            QuotaRowView(
-                                name: "5小时",
-                                window: snapshot.windows[group + "-5h"],
-                                now: now,
-                                source: source.title,
-                                group: title,
-                                reduceMotion: reduceMotion
-                            )
+                        ForEach(["gemini", "3p"], id: \.self) { key in
+                            if key == "3p" { Divider().padding(.vertical, 3) }
+                            QuotaMeters(title: key == "gemini" ? "Gemini" : "Claude / GPT", readings: [
+                                MeterReading(label: "5h", window: snapshot.windows[key + "-5h"], now: now),
+                                MeterReading(label: "7d", window: snapshot.windows[key + "-weekly"], now: now)
+                            ])
                         }
                     } else {
-                        QuotaRowView(
-                            name: "5小时",
-                            window: snapshot.windows["300"],
-                            now: now,
-                            source: source.title,
-                            group: "",
-                            reduceMotion: reduceMotion
-                        )
-                        QuotaRowView(
-                            name: "每周",
-                            window: snapshot.windows["10080"],
-                            now: now,
-                            source: source.title,
-                            group: "",
-                            reduceMotion: reduceMotion
-                        )
+                        QuotaMeters(title: "", readings: snapshot.codexReadings(at: now))
 
                         Divider()
                             .opacity(NativeStyle.dividerOpacity(for: colorScheme))
@@ -221,88 +192,6 @@ struct SubscriptionQuotaView: View {
                     .help(snapshot.updated.formatted(date: .complete, time: .standard))
             }
         }
-    }
-}
-
-private struct QuotaRowView: View {
-    let name: String
-    let window: QuotaWindow?
-    let now: Date
-    let source: String
-    let group: String
-    let reduceMotion: Bool
-
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        let label = window?.label(at: now) ?? "—"
-        let reset = window?.reset
-        let absolute = reset?.formatted(date: .complete, time: .standard) ?? ""
-        let remaining = window?.remaining
-        let isExpired = label == "待更新"
-        let isUnknown = isExpired || remaining == nil
-        let isExhausted = !isUnknown && remaining == 0
-        let isWarning = !isUnknown && (remaining ?? 100) > 0 && (remaining ?? 100) < 20
-        let fraction: Double = isUnknown ? 0 : min(1, max(0, (remaining ?? 0) / 100))
-
-        let valueColor: Color = {
-            if isExhausted { return NativeStyle.meterCritical }
-            if isWarning { return NativeStyle.meterWarning }
-            if isUnknown { return .secondary }
-            return .primary
-        }()
-
-        let trackColor = NativeStyle.meterTrack(for: colorScheme)
-        let barFillColor = isWarning ? NativeStyle.meterWarning : NativeStyle.meterHealthy(for: colorScheme)
-
-        VStack(spacing: 4) {
-            HStack(spacing: 0) {
-                Text(name)
-                    .font(.system(size: 12.5, weight: .regular))
-                    .foregroundStyle(.primary)
-                    .frame(width: 64, alignment: .leading)
-
-                Group {
-                    if let reset, reset > now {
-                        let mins = Int(ceil(reset.timeIntervalSince(now) / 60))
-                        Text(mins >= 1440 ? "\(mins / 1440)天\(mins % 1440 / 60)小时" : "\(mins / 60)小时\(mins % 60)分")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Text("")
-                    }
-                }
-                .font(.system(size: 11, weight: .regular))
-                .monospacedDigit()
-                .frame(width: 136, alignment: .leading)
-                .lineLimit(1)
-
-                Text(label)
-                    .font(.system(size: 13, weight: .medium))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .foregroundStyle(valueColor)
-                    .frame(width: 88, alignment: .trailing)
-            }
-
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(trackColor)
-                    if !isUnknown, fraction > 0 {
-                        Capsule()
-                            .fill(barFillColor)
-                            .frame(width: max(4, geo.size.width * fraction))
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: fraction)
-                    }
-                }
-            }
-            .frame(height: 4)
-        }
-        .frame(minHeight: 28)
-        .help(absolute)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([source, group, name, "剩余 " + label, absolute].filter { !$0.isEmpty }.joined(separator: "，"))
     }
 }
 

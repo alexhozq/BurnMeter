@@ -71,12 +71,15 @@ struct SettingsView: View {
 
     private var displayAndNotificationsSection: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("通用与显示")
+            Text("通用与窗口")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
 
             VStack(alignment: .leading, spacing: 8) {
+                PanelPreferences()
+                Divider()
+                Text("菜单栏显示").font(.system(size: 11)).foregroundStyle(.secondary)
                 Picker(
                     "",
                     selection: Binding(

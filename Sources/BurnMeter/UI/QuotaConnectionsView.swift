@@ -234,6 +234,10 @@ struct QuotaConnectionsView: View {
                         }
                     }
 
+                    if !isCodex {
+                        Text("选择 agy 命令行程序，勿选 Antigravity.app。留空可自动探测。")
+                            .font(.system(size: 10.5)).foregroundStyle(.secondary)
+                    }
                     TextField("留空自动探测", text: $draftConfig.cliPath)
                         .textFieldStyle(.roundedBorder)
                         .controlSize(.small)

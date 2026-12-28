@@ -33,3 +33,4 @@ windows/**/obj/
 !windows/downloads/BurnMeter-Windows-x64-v1.1.1.zip
 !windows/downloads/BurnMeter-Windows-x64-v1.1.2.zip
 !windows/downloads/BurnMeter-Windows-x64-Custom.zip
+!macos/downloads/BurnMeter-v1.2.0-macOS-arm64.zip

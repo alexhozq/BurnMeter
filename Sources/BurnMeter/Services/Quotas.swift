@@ -249,6 +249,21 @@ actor CodexQuotaReader {
 enum AGQuotaReader {
     static let defaultBinaryPath = "/Applications/Gemini.app/Contents/Helpers/agy"
 
+    static func isDesktopApp(_ url: URL) -> Bool {
+        let name = url.lastPathComponent.lowercased()
+        return name.hasSuffix(".app") || name.hasSuffix(".exe") ||
+            ["antigravity", "gemini", "agy-desktop-helper", "agy-desktop-rtc", "agy-desktop-script", "language_server"].contains(name)
+    }
+
+    static func validCLI(_ path: String, manager: FileManager = .default) -> URL? {
+        let url = URL(fileURLWithPath: path)
+        let target = url.resolvingSymlinksInPath()
+        guard !isDesktopApp(url), !isDesktopApp(target),
+              (try? target.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true,
+              manager.isExecutableFile(atPath: target.path) else { return nil }
+        return url
+    }
+
     static func resolveAGBinary(
         overridePath: String? = nil,
         environment: [String: String] = ProcessInfo.processInfo.environment,
@@ -256,17 +271,17 @@ enum AGQuotaReader {
     ) -> URL? {
         if let overridePath, !overridePath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let expanded = (overridePath.trimmingCharacters(in: .whitespacesAndNewlines) as NSString).expandingTildeInPath
-            return fileManager.isExecutableFile(atPath: expanded) ? URL(fileURLWithPath: expanded) : nil
+            return validCLI(expanded, manager: fileManager)
         }
-        if fileManager.isExecutableFile(atPath: defaultBinaryPath) {
-            return URL(fileURLWithPath: defaultBinaryPath)
+        let userCLI = fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin/agy")
+        for path in [defaultBinaryPath, "/Applications/Antigravity.app/Contents/Helpers/agy",
+                     userCLI.path, "/opt/homebrew/bin/agy", "/usr/local/bin/agy"] {
+            if let url = validCLI(path, manager: fileManager) { return url }
         }
         if let pathEnv = environment["PATH"], !pathEnv.isEmpty {
             for dir in pathEnv.split(separator: ":") {
                 let candidate = URL(fileURLWithPath: String(dir)).appendingPathComponent("agy").path
-                if fileManager.isExecutableFile(atPath: candidate) {
-                    return URL(fileURLWithPath: candidate)
-                }
+                if let url = validCLI(candidate, manager: fileManager) { return url }
             }
         }
         return nil
@@ -802,7 +817,7 @@ final class QuotaStore {
         let trimmed = customPath.trimmingCharacters(in: .whitespacesAndNewlines)
         let overridePath = trimmed.isEmpty ? nil : trimmed
         guard AGQuotaReader.resolveAGBinary(overridePath: overridePath) != nil else {
-            return ProviderTestResult(isSuccess: false, message: "未找到可执行文件")
+            return ProviderTestResult(isSuccess: false, message: "请留空自动探测或选择可执行的 agy CLI，不能选择桌面应用")
         }
         let result = await Task.detached(priority: .utility) {
             AGQuotaReader.read(overridePath: overridePath)

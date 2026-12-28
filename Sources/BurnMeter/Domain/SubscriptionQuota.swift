@@ -71,7 +71,7 @@ enum QuotaParser {
         for key in ["primary","secondary"] {
             guard let w = limits[key] as? Object,
                   let minsNum = number(w["window_minutes"], in: 0...Double.greatestFiniteMagnitude),
-                  minsNum == 300 || minsNum == 10080 else { continue }
+                  minsNum == 300 || minsNum == 10080 || minsNum == 43200 else { continue }
             let mins = Int(minsNum)
             result.windows[String(mins)] = QuotaWindow(remaining: number(w["used_percent"], in: 0...100).map { 100 - $0 },
                                                       reset: number(w["resets_at"], in: 0...Double.greatestFiniteMagnitude).map(Date.init(timeIntervalSince1970:)))
@@ -102,7 +102,7 @@ enum QuotaParser {
         for key in ["primary", "secondary"] {
             guard let w = limits[key] as? Object,
                   let minsNum = number(w["windowDurationMins"], in: 0...Double.greatestFiniteMagnitude),
-                  minsNum == 300 || minsNum == 10080 else { continue }
+                  minsNum == 300 || minsNum == 10080 || minsNum == 43200 else { continue }
             let mins = Int(minsNum)
             snapshot.windows[String(mins)] = QuotaWindow(
                 remaining: number(w["usedPercent"], in: 0...100).map { 100 - $0 },

@@ -3,7 +3,7 @@ import SwiftUI
 /// Single neutral surface tokens aligned with macOS Control Center / System Settings.
 /// Color is reserved strictly for state (warning / critical / accent), never decoration.
 enum NativeStyle {
-    static let groupRadius: CGFloat = 10
+    static let groupRadius: CGFloat = 14
     static let sectionSpacing: CGFloat = 14
     static let outerPaddingH: CGFloat = 14
     static let outerPaddingV: CGFloat = 12
@@ -13,7 +13,7 @@ enum NativeStyle {
     }
 
     static func groupFill(for colorScheme: ColorScheme) -> Color {
-        colorScheme == .dark ? Color.white.opacity(0.055) : Color.black.opacity(0.032)
+        colorScheme == .dark ? Color.white.opacity(0.085) : Color.white.opacity(0.76)
     }
 
     static func groupStroke(for colorScheme: ColorScheme) -> Color {
