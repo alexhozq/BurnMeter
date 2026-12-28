@@ -4,7 +4,7 @@ Set-Location -LiteralPath $PSScriptRoot
 if ($LASTEXITCODE -ne 0) { throw 'Build or tests failed' }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$archive = Join-Path $PSScriptRoot 'downloads\BurnMeter-Windows-x64-v1.1.2.zip'
+$archive = Join-Path $PSScriptRoot 'source\dist\BurnMeter-Windows-x64.zip'
 if (Test-Path -LiteralPath $archive) { throw "Archive already exists, choose another output or remove it explicitly before packaging" }
 $zip = [IO.Compression.ZipFile]::Open($archive, [IO.Compression.ZipArchiveMode]::Create)
 try {

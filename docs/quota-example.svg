@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="196" viewBox="0 0 920 196" role="img" aria-labelledby="title">
+<title id="title">两种额度视图示例，5 小时剩余 62%，7 天剩余 78%</title>
+<style>
+text {font:500 17px -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif}
+.head {font-size:20px;font-weight:650}
+.time {font-size:15px;text-anchor:end;opacity:.8}
+.pct {font-weight:700;font-size:19px}
+</style>
+<rect x="1" y="1" width="451" height="194" rx="19" fill="#f5f8fb" stroke="#d7e1eb"/>
+<rect x="468" y="1" width="451" height="194" rx="19" fill="#162336" stroke="#304054"/>
+<g fill="#15273c">
+<text x="26" y="39" class="head">圆环</text><text x="425" y="39" class="time">Gemini</text>
+<g fill="none" stroke-width="10" stroke="#dde6ee" transform="translate(86 117) rotate(-90)">
+<circle r="51"/><circle r="36"/>
+<circle r="51" stroke="#2f80ed" stroke-dasharray="198.67 320.44" stroke-linecap="round"/>
+<circle r="36" stroke="#27ae60" stroke-dasharray="176.43 226.2" stroke-linecap="round"/>
+</g>
+<circle cx="175" cy="95" r="5" fill="#2f80ed"/><circle cx="175" cy="137" r="5" fill="#27ae60"/>
+<text x="191" y="101">5h</text><text x="237" y="101" class="pct">62%</text><text x="425" y="101" class="time">2时18分后重置</text>
+<text x="191" y="143">7d</text><text x="237" y="143" class="pct">78%</text><text x="425" y="143" class="time">4天6时后重置</text>
+</g>
+<g fill="#f3f7fc">
+<text x="494" y="39" class="head">条形</text><text x="893" y="39" class="time">Gemini</text>
+<text x="495" y="82">5h</text><text x="539" y="82" class="pct">62%</text><text x="893" y="82" class="time">2时18分后重置</text>
+<text x="495" y="143">7d</text><text x="539" y="143" class="pct">78%</text><text x="893" y="143" class="time">4天6时后重置</text>
+<rect x="495" y="95" width="398" height="10" rx="5" fill="#34465a"/><rect x="495" y="95" width="246.76" height="10" rx="5" fill="#539aff"/>
+<rect x="495" y="156" width="398" height="10" rx="5" fill="#34465a"/><rect x="495" y="156" width="310.44" height="10" rx="5" fill="#43c982"/>
+</g>
+</svg>
