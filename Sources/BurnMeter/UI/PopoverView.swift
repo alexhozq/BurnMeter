@@ -9,8 +9,6 @@ struct PopoverView: View {
 
     @AppStorage(PanelKey.theme) private var theme = PanelTheme.system
     @AppStorage(PanelKey.opacity) private var panelOpacity = 0.85
-    @AppStorage(PanelKey.corner) private var corner = PanelCorner.topRight
-    @AppStorage(PanelKey.locked) private var locked = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var showQuotas: Bool
     @State private var hoveredBucket: SparklineBucket?
@@ -67,7 +65,6 @@ struct PopoverView: View {
             }
             .allowsHitTesting(false)
         }
-        .background(PanelPlacement(corner: $corner, locked: locked))
         .preferredColorScheme(theme.scheme)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: appState.activePopoverRoute)
         .onAppear {
@@ -128,13 +125,6 @@ struct PopoverView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-                .overlay(PanelPlacement(corner: $corner, locked: locked, handle: true))
-                .help(locked ? "当前位置已锁定" : "拖动标题可切换停靠角落")
-
-            NativeIconButton(systemImage: locked ? "lock.fill" : "lock.open",
-                             tooltip: locked ? "解锁位置" : "锁定当前位置") {
-                locked.toggle()
-            }
 
             NativeIconButton(
                 systemImage: "arrow.clockwise",

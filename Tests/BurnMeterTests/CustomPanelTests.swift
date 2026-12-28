@@ -41,18 +41,6 @@ import Testing
         #expect(QuotaParser.codex(Data(event.replacingOccurrences(of:"43200",with:"60").utf8)) == nil)
     }
 
-    @Test func allCornersAreReachableOnSecondaryDisplay() {
-        let screen = CGRect(x: -1700, y: 42, width: 1680, height: 948)
-        let size = CGSize(width: 340, height: 530)
-        for corner in PanelCorner.allCases {
-            let rect = CGRect(origin: corner.origin(size: size, in: screen), size: size)
-            #expect(screen.contains(rect))
-            #expect(PanelCorner.nearest(to: CGPoint(x: rect.midX, y: rect.midY), in: screen) == corner)
-        }
-        let small = CGRect(x: 0, y: 0, width: 345, height: 536)
-        #expect(small.contains(CGRect(origin: PanelCorner.bottomRight.origin(size: size, in: small), size: size)))
-    }
-
     @Test func rejectDesktopApplicationsAndSymlinks() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
