@@ -7,8 +7,8 @@ permissions:
   contents: read
 jobs:
   mac:
-    if: github.event.before == 'abdffa1888f1430bcfa34bff2092fc6be621baec'
-    runs-on: macos-15
+    if: github.event.before == '04e0c74008ebe0d96e72d2c07cbccced58af25cf'
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
