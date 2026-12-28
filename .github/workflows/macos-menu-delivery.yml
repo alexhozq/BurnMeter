@@ -1,0 +1,71 @@
+name: Deliver the verified native menu fix
+on:
+  workflow_run:
+    workflows: ["Validate native menu bar placement"]
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: burnmeter-menu-fix-once
+  cancel-in-progress: false
+jobs:
+  deliver:
+    if: >-
+      github.repository == 'alexhozq/BurnMeter' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.run_attempt == 1 &&
+      ((github.event.workflow_run.id == 52309756903 && github.event.workflow_run.head_sha == '04e0c74008ebe0d96e72d2c07cbccced58af25cf') ||
+       (github.event.workflow_run.id == 52310325849 && github.event.workflow_run.head_sha == '14f879b307562011164405eb9942f5bda24e60c6'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the two specific build outputs and replace the Mac download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: alexhozq/BurnMeter
+          BUILD: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=BurnMeter-macOS-arm64.zip
+          api="repos/$GH_REPO"
+          gh api "$api/releases/latest" > metadata.json
+          test "$(jq -r .id metadata.json)" = 499300805
+          if [[ "$(jq -r '.assets[]|select(.name=="BurnMeter-macOS-arm64.zip").digest' metadata.json)" != 'sha256:fac81c7e4e27a055f72975a8e706993916a85b541d7839d33b03d70af8380632' ]]; then
+            echo "Mac download has already changed. Skipping."
+            exit 0
+          fi
+          test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "$api/commits/$GITHUB_SHA" --jq '.parents[0].sha')" = '14f879b307562011164405eb9942f5bda24e60c6'
+          gh run download "$BUILD" --name BurnMeter-macOS --dir product
+          cd product
+          sha256sum "$file" | cmp - "$file.sha256"
+          sha256sum "$file"
+          unzip -tq "$file"
+          python3 - <<'PY'
+          import json, pathlib, zipfile, plistlib
+          with zipfile.ZipFile('BurnMeter-macOS-arm64.zip') as z:
+              info = plistlib.loads(z.read('BurnMeter.app/Contents/Info.plist'))
+              assert info['CFBundleIdentifier'] == 'com.burnmeter.app' and info['CFBundleVersion'] == '3'
+              assert z.getinfo('BurnMeter.app/Contents/MacOS/BurnMeter').file_size > 0
+          body = json.loads(pathlib.Path('../metadata.json').read_text())['body']
+          before = "解锁后拖动标题，松开吸附到最近的角落，点击锁形按钮固定位置。"
+          after = "Mac 面板在菜单栏火焰按钮下方展开。Windows 可拖动标题贴边，点击锁形按钮固定位置。"
+          assert body.count(before) == 1
+          pathlib.Path('../notes.md').write_text(body.replace(before, after))
+          PY
+          for part in "$file" "$file.sha256"; do
+            base64 -w 0 "$part" | jq -Rs '{content: ., encoding: "base64"}' | gh api "$api/git/blobs" --input - --jq .sha > "$part.blob"
+            test "$(git hash-object "$part")" = "$(cat "$part.blob")"
+          done
+          base=$(gh api "$api/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          tree=$(jq -n --arg base "$base" --arg app "$(cat "$file.blob")" --arg sum "$(cat "$file.sha256.blob")" \
+            '{base_tree: $base, tree: [{path:"macos/downloads/BurnMeter-macOS-arm64.zip",mode:"100644",type:"blob",sha:$app},{path:"macos/downloads/BurnMeter-macOS-arm64.zip.sha256",mode:"100644",type:"blob",sha:$sum}]}' | gh api "$api/git/trees" --input - --jq .sha)
+          commit=$(gh api "$api/git/commits" -f message="Update Mac download with native menu bar positioning" -f "parents[]=$GITHUB_SHA" -f "tree=$tree" --jq .sha)
+          gh api --method PATCH "$api/git/refs/heads/main" -f sha="$commit" -F force=false --jq .object.sha
+          gh release upload v1.1.0 "$file" --clobber
+          test "$(gh api "$api/releases/latest" --jq '.assets[]|select(.name=="BurnMeter-macOS-arm64.zip").digest')" = "sha256:$(cut -c1-64 "$file.sha256")"
+          gh release edit v1.1.0 --notes-file ../notes.md
