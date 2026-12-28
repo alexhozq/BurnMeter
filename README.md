@@ -9,6 +9,12 @@
 
 两个平台单独发布，版本号可能不同。Windows 选 `BurnMeter-Windows-x64-v1.1.2.zip`，Mac 选 `BurnMeter-v1.1.0-macOS-arm64.zip`。Intel Mac 可按安装指南从源码编译。
 
+### Windows Custom 修改版
+
+[下载 Windows x64 Custom 便携包](windows/downloads/BurnMeter-Windows-x64-Custom.zip?raw=1) · [SHA-256](windows/downloads/BurnMeter-Windows-x64-Custom.zip.sha256)
+
+此分支版本增加双环或条形额度、主题、磨砂不透明度、四角贴边与位置锁定。退出正在使用的 BurnMeter，将 ZIP 完整解压到独立目录，保留同目录的配置文件和 DLL。包内说明沿用 1.1.1，未附对应的修改版源码。仓库的 Windows 源码仍对应上表的 1.1.2 版本。两个版本使用同一用户配置，请先备份再切换。
+
 ## 第一次打开
 
 **Windows**　退出旧版，完整解压到固定文件夹，保留同目录的 `libzstd.dll`，双击 `BurnMeter.exe`。在任务栏时钟旁或隐藏图标区找到火焰。便携包未做代码签名，[安装指南](docs/INSTALL.md#windows)提供 SHA-256 校验值。

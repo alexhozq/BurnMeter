@@ -4,6 +4,12 @@
 
 适用于 Windows 10 / 11 x64，使用 C#、WPF 和 .NET Framework 4.8。解压后双击 `BurnMeter.exe`，在任务栏时钟旁找到火焰图标。升级前先从托盘退出旧版。
 
+## Custom 便携包
+
+[下载原始修改包](downloads/BurnMeter-Windows-x64-Custom.zip?raw=1) · [校验值](downloads/BurnMeter-Windows-x64-Custom.zip.sha256)
+
+增加余额面板外观选项、双环与条形视图、四角吸附和位置锁定。归档只含程序、运行配置、依赖、许可和说明，包内旧说明中关于附带源码的描述不适用于 Custom。以下构建步骤适用于 v1.1.2。请勿把两个版本的文件混在同一目录。
+
 ## 源码构建
 
 v1.1.2 修复 DeepSeek 等 HTTPS 余额接口的 .NET TLS 兼容问题。应用在启动时启用系统默认 TLS 和强加密设置，构建输出同时包含 `BurnMeter.exe.config`。连接失败时会区分超时、域名解析和 TLS 错误。此修复仅影响 Windows 版。
